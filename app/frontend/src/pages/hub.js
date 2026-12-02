@@ -390,6 +390,39 @@ function hubAccount() {
   return null;
 }
 
+function HubHero() {
+  const active = hb.info && hb.info.active_provider;
+  const cli = (active && active.cli_label) || 'AI coding agents';
+  return html`<section class="hub-hero" aria-labelledby="hub-hero-title">
+    <div class="hub-hero-copy">
+      <div class="hub-hero-eyebrow">
+        <span class="hub-hero-dot" aria-hidden="true"></span>
+        <span>Rollo Loop</span>
+        <span class="hub-hero-sep" aria-hidden="true">·</span>
+        <button type="button" class="hub-hero-cli" onClick=${() => navigate('/settings/providers')}>${cli}</button>
+      </div>
+      <h1 id="hub-hero-title" class="hub-hero-title">Loops guiados por spec.</h1>
+      <p class="hub-hero-sub">Planeje em <span class="mono">.specs/</span>, execute features em paralelo com guardrails e acompanhe cada turno em um só lugar.</p>
+      <div class="hub-hero-actions">
+        <button type="button" class="btn btn-primary" onClick=${openFolder}>Open folder</button>
+        <button type="button" class="btn" onClick=${createDialog}>New project</button>
+        <button type="button" class="btn btn-ghost" onClick=${() => openWhy(0)}>Primeiros passos →</button>
+      </div>
+    </div>
+    <div class="hub-hero-steps" aria-label="Fluxo do Rollo Loop">
+      <button type="button" class="hub-step-card" onClick=${() => openWhy(0)}>
+        <span class="hub-step-n">01</span><strong>Planejar</strong><span>ROADMAP & FLOWS</span>
+      </button>
+      <button type="button" class="hub-step-card" onClick=${() => openWhy(1)}>
+        <span class="hub-step-n">02</span><strong>Executar</strong><span>worktree + guard</span>
+      </button>
+      <button type="button" class="hub-step-card" onClick=${() => openWhy(3)}>
+        <span class="hub-step-n">03</span><strong>Entregar</strong><span>verify & PR</span>
+      </button>
+    </div>
+  </section>`;
+}
+
 /** The whole hub page (#hub). The offline banner is driven by showDisconnectedBanner(); its props never change, so Preact leaves it alone. */
 export function Hub() {
   const splash = useSplash(hb.projects != null || !!hb.error);
@@ -419,10 +452,10 @@ export function Hub() {
 
       ${currentRoute().name === 'settings' ? html`<${SettingsPage} />` : html`<main class="hub-main" id="hub-main">
         <div class="hub-inner">
+          <${HubHero} />
+          <div id="hub-opening" class="hub-opening" hidden=${!hb.opening}><${Opening} v=${hb.opening} /></div>
           <section class="hub-start" aria-labelledby="hub-title">
-            <h1 id="hub-title" class="hub-h1">Projects</h1>
-            <p class="hub-lead">Open a folder (new, existing, or a loop stopped midway). Rollo Loop runs the spec-driven loop of the <span class="mono">/orchestrator</span> skill and keeps every step in files you can read.</p>
-            <div id="hub-opening" class="hub-opening" hidden=${!hb.opening}><${Opening} v=${hb.opening} /></div>
+            <h2 id="hub-title" class="hub-h2">Projects</h2>
           </section>
           <${ProjectTable} />
           <${SystemStrip} />

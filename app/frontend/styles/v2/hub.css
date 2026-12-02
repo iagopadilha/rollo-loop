@@ -2,9 +2,43 @@
 .hub-main{flex:1 1 0;min-height:0;min-width:0;max-width:none;margin:0;padding:0;display:block;overflow:auto;}
 .hub-inner{width:100%;max-width:1040px;margin:0;box-sizing:border-box;padding:40px 36px;display:flex;flex-direction:column;gap:28px;}
 .hub-h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.02em;color:var(--fg);}
+.hub-h2{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--fg2);}
 .hub-lead{margin:6px 0 0;max-width:560px;color:var(--fg2);font-size:14px;line-height:1.5;}
-.hub-opening{margin-top:14px;max-width:760px;}
+.hub-opening{margin-top:0;max-width:760px;}
 .hub-opening[hidden]{display:none;}
+
+/* Maestri-style Hero Banner */
+.hub-hero{
+  display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;
+  padding:24px 26px;border-radius:16px;border:1px solid var(--line);
+  background-color:var(--card);
+  background-image:radial-gradient(circle at 85% 20%, rgba(124,140,255,.16), transparent 55%),
+    linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size:100% 100%, 24px 24px, 24px 24px;
+}
+.hub-hero-copy{display:flex;flex-direction:column;gap:10px;min-width:0;}
+.hub-hero-eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--fg2);}
+.hub-hero-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+.hub-hero-sep{opacity:.5;}
+.hub-hero-cli{border:0;background:var(--fill2);color:var(--fg);padding:2px 8px;border-radius:999px;font:500 11px var(--sans);cursor:pointer;}
+.hub-hero-cli:hover{background:var(--sel);}
+.hub-hero-title{margin:0;font-size:24px;font-weight:700;letter-spacing:-.025em;color:var(--fg);line-height:1.2;}
+.hub-hero-sub{margin:0;font-size:13.5px;line-height:1.55;color:var(--fg2);max-width:460px;}
+.hub-hero-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;}
+.hub-hero-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.hub-step-card{
+  display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 12px;border-radius:12px;
+  border:1px solid var(--line);background:var(--bg);color:var(--fg);text-align:left;cursor:pointer;
+  transition:border-color .15s,transform .15s;
+}
+.hub-step-card:hover{border-color:var(--accent);transform:translateY(-1px);}
+.hub-step-n{font:600 10.5px var(--mono);color:var(--accent);}
+.hub-step-card strong{font-size:13px;font-weight:600;color:var(--fg);}
+.hub-step-card span:last-child{font:11px var(--mono);color:var(--fg2);}
+@media (max-width:860px){
+  .hub-hero{grid-template-columns:1fr;}
+  .hub-hero-steps{grid-template-columns:repeat(3,minmax(0,1fr));}
+}
 
 /* table */
 .hub-table{border:1px solid var(--line);border-radius:12px;background:var(--bg);}
