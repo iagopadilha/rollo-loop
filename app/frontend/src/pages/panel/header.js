@@ -9,6 +9,7 @@ import { isNum, firstLine, httpUrl, maskHome } from '../../util/format.js';
 import { appApi } from '../../api/api_client.js';
 import { toast } from '../../components/toast.js';
 import { copyText } from '../../components/copy.js';
+import { isDesktop } from '../../util/desktop.js';
 import { NavbarStatus, NAVBAR_STATUS, navbarStatusKey } from '../../components/navbar_status.js';
 import { ctx, ui, status, loop, pauseRequested, projectName } from './context.js';
 import { renderAll, schedulePoll, stopPanel } from '../project_panel.js';
@@ -98,13 +99,14 @@ function FinishButton() {
     onClick=${() => openFinishDialog({ state: ctx.state, project: ctx.projectId, onDone: () => { renderAll(); schedulePoll(0); } })}>Finish</button>`;
 }
 function ShutdownControl() {
+  if (isDesktop()) return null;
   return ui.confirmShutdown
     ? html`<div class="confirm-inline" role="group" aria-label="Confirm shutting down the app">
         <span>Shut down the app? Loops already started keep running as separate processes.</span>
         <button type="button" class="btn btn-danger btn-sm" id="btn-shutdown-yes" disabled=${!!ui.busy.shutdown} onClick=${doShutdown}>Yes, shut down</button>
         <button type="button" class="btn btn-sm" id="btn-shutdown-no" onClick=${cancelShutdown}>Cancel</button>
       </div>`
-    : html`<button type="button" class="more-item" id="btn-shutdown" role="menuitem" title="shuts down the whole app (every project)" onClick=${askShutdown}>Shut down app</button>`;
+    : html`<button type="button" class="btn btn-ghost" id="btn-shutdown" role="menuitem" title="shuts down the whole app (every project)" onClick=${askShutdown}>Shut down app</button>`;
 }
 
 /** The "more" menu of the header: what you rarely need while following a loop (shut down the app, help). */

@@ -409,7 +409,7 @@ export function Hub() {
             <${OverflowMenu}>
               <button type="button" class="btn" id="hub-create" onClick=${createDialog}>New project</button>
               ${isDesktop() || hb.confirmShutdown ? null : html`<div id="hub-shutdown"><${Shutdown} /></div>`}
-              <button type="button" class="btn btn-ghost" id="btn-help" onClick=${openWhy}>Why Rollo Loop?</button>
+              <button type="button" class="btn btn-ghost" id="btn-help" onClick=${() => openWhy(0)}>Primeiros passos</button>
             <//>`
           : html`<div class="header-actions" id="hub-actions">
             <button type="button" class="btn" id="hub-create" onClick=${createDialog}>New project</button>
