@@ -950,7 +950,7 @@ export function PlanningScreen() {
           <div class="st-seg" role="tablist" aria-label="View mode">
             <button type="button" role="tab" aria-selected=${String(view === 'chat')} class=${'st-seg-opt' + (view === 'chat' ? ' is-on' : '')} onClick=${() => setView('chat')}>Chat</button>
             <button type="button" role="tab" aria-selected=${String(view === 'plan')} class=${'st-seg-opt' + (view === 'plan' ? ' is-on' : '')} onClick=${() => setView('plan')}>
-              Plan &amp; Specs ${gates.length ? `(${okCount}/${gates.length})` : ''}</button>
+              Plan & Specs ${gates.length ? `(${okCount}/${gates.length})` : ''}</button>
             <button type="button" role="tab" aria-selected=${String(view === 'split')} class=${'st-seg-opt' + (view === 'split' ? ' is-on' : '')} onClick=${() => setView('split')}>Split</button>
           </div>
           ${view === 'chat' ? html`<div class="plan-quick-links">

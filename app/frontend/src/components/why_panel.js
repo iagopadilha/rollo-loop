@@ -42,8 +42,8 @@ export const ONBOARDING_STEPS = [
 function StepIllustration({ art }) {
   if (art === 'agents') {
     return html`<div class="ob-stage">
-      <div class="ob-win"><div class="ob-win-h"><span>&gt;_ spec-writer</span></div><div class="ob-win-b"><span class="ob-cmd">$ /orchestrator</span><span>writing spec.md…</span></div><div class="ob-win-f">~/project</div></div>
-      <div class="ob-win"><div class="ob-win-h"><span>&gt;_ executor</span></div><div class="ob-win-b"><span class="ob-cmd">$ implement feat</span><span>tests &amp; lint ok</span></div><div class="ob-win-f">~/project</div></div>
+      <div class="ob-win"><div class="ob-win-h"><span>${'>_ spec-writer'}</span></div><div class="ob-win-b"><span class="ob-cmd">$ /orchestrator</span><span>writing spec.md…</span></div><div class="ob-win-f">~/project</div></div>
+      <div class="ob-win"><div class="ob-win-h"><span>${'>_ executor'}</span></div><div class="ob-win-b"><span class="ob-cmd">$ implement feat</span><span>tests & lint ok</span></div><div class="ob-win-f">~/project</div></div>
       <div class="ob-note-card"><strong>Quality Gate</strong><span>Naming ✓</span><span>Security ✓</span><span>Standards ✓</span></div>
     </div>`;
   }
