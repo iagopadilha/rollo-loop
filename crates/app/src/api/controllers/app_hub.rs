@@ -13,6 +13,7 @@ const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 const SETTINGS_ROUTE: &str = "/api/app/settings";
 const MCP_SERVERS_ROUTE: &str = "/api/app/settings/mcp-servers";
 const SKILLS_ROUTE: &str = "/api/app/settings/skills";
+const SKILLS_PROFILES_ROUTE: &str = "/api/app/settings/skills/profiles";
 
 pub fn register(router: &mut Router, app: &Arc<App>) {
     route(router, app, "GET", "/api/app/health", get_health);
@@ -24,6 +25,7 @@ pub fn register(router: &mut Router, app: &Arc<App>) {
     route(router, app, "GET", MCP_SERVERS_ROUTE, get_mcp_servers);
     route(router, app, "POST", MCP_SERVERS_ROUTE, save_mcp_servers);
     route(router, app, "GET", SKILLS_ROUTE, get_skills);
+    route(router, app, "POST", SKILLS_PROFILES_ROUTE, save_skill_profile);
 }
 
 fn get_health(app: &App, _: &Request) -> Response {
@@ -109,6 +111,11 @@ fn get_mcp_servers(app: &App, request: &Request) -> Response {
 /// Skills found on this machine (name, one-line description, source), the saved choice and the SK1 warning. Read only.
 fn get_skills(app: &App, request: &Request) -> Response {
     Response::json(200, app.skills_catalog().get(&request.get_query("project")))
+}
+
+/// Saves or resets the skill allowlist of one pipeline stage (`loop_profile_skills`).
+fn save_skill_profile(app: &App, request: &Request) -> Response {
+    respond_json(|| app.skills_catalog().save_profile(&request.body))
 }
 
 fn save_mcp_servers(app: &App, request: &Request) -> Response {

@@ -20,13 +20,19 @@ pub fn policy_path(work: &str) -> PathBuf {
 /// The policy of `config.json` with every default filled in.
 pub fn build(config: &Map<String, Value>) -> Value {
     let agents = config.get("agents").and_then(Value::as_object).cloned().unwrap_or_default();
-    let stored = config.get("quality").and_then(|q| q.get("checks")).and_then(Value::as_object).cloned().unwrap_or_default();
+    let quality = config.get("quality");
+    let stored = quality.and_then(|q| q.get("checks")).and_then(Value::as_object).cloned().unwrap_or_default();
+    let custom_rules = quality.and_then(|q| q.get("custom_rules")).and_then(Value::as_str).unwrap_or("").trim().to_string();
     let mut checks = Map::new();
     for (id, default) in QUALITY_DEFAULTS {
         let level = stored.get(id).and_then(Value::as_str).filter(|l| ["block", "warn", "off"].contains(l)).unwrap_or(default);
         checks.insert(id.to_string(), json!(level));
     }
-    json!({"agents": agents, "quality": {"checks": checks}})
+    if custom_rules.is_empty() {
+        json!({"agents": agents, "quality": {"checks": checks}})
+    } else {
+        json!({"agents": agents, "quality": {"checks": checks, "custom_rules": custom_rules}})
+    }
 }
 
 /// `spec=block,security=block,...` for the quality gate's prompt.

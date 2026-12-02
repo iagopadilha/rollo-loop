@@ -25,17 +25,19 @@ function claudeCommandEntry(command, index) {
   const detail = command.found ? [command.name, method, who, auth.error ? 'auth: ' + auth.error : ''].filter(Boolean).join(' · ') : command.name + ' · not found (skipped)';
   return { label: 'claude command (' + (command.role === 'main' ? 'main' : 'fallback') + ')', ok: command.found ? true : command.role === 'main' ? false : null, detail, key: 'claude-command-' + index };
 }
-const KNOWN_INFO = new Set(['skill_dir', 'guard', 'claude', 'notify_channels', 'data_dir', 'version', 'seconds_until_shutdown', 'problems', 'ok', 'pid', 'url']);
+const KNOWN_INFO = new Set(['skill_dir', 'guard', 'claude', 'active_provider', 'detected_clis', 'notify_channels', 'data_dir', 'version', 'seconds_until_shutdown', 'problems', 'warnings', 'ok', 'pid', 'url']);
 
 /** The checks of GET /api/app/info as [{label, ok, detail, key}] (ok: true | false | null = informative). */
 export function checksOf(r) {
-  const guard = r.guard || {}, claude = r.claude || {};
+  const guard = r.guard || {}, claude = r.claude || {}, active = r.active_provider || {};
   const guardOk = bool(guard.blocks_git_push != null ? guard.blocks_git_push : guard.found);
   const channels = enabledChannels(r.notify_channels);
+  const cliOk = active.found != null ? bool(active.found) : bool(claude.on_path);
+  const cliDetail = active.cli_label ? [active.cli_label, active.auto_detected ? 'auto-detected' : '', active.path || active.command].filter(Boolean).join(' · ') : (claude.binary_configured ? String(claude.binary_configured) : '');
   return [
     { label: '/orchestrator skill', ok: r.skill_dir ? true : null, detail: r.skill_dir ? String(r.skill_dir) : '' },
     { label: 'guard blocking git push', ok: guardOk, detail: guard.path ? String(guard.path) : '' },
-    { label: 'claude on PATH', ok: bool(claude.on_path), detail: claude.binary_configured ? String(claude.binary_configured) : '' },
+    { label: 'active AI CLI', ok: cliOk, detail: cliDetail },
     ...list(r.claude_commands).map(claudeCommandEntry),
     { label: 'notification channels', ok: channels.length ? true : null, detail: channels.length ? channels.join(', ') : 'none configured' },
     ...(r.data_dir ? [{ label: 'data folder', ok: null, detail: String(r.data_dir) }] : []),
@@ -44,7 +46,7 @@ export function checksOf(r) {
 }
 const FAIL_TEXT = {
   'guard blocking git push': 'the guard is not blocking git push',
-  'claude on PATH': 'claude was not found on PATH',
+  'active AI CLI': 'no AI agent CLI was found on PATH',
   '/orchestrator skill': 'the /orchestrator skill was not found',
 };
 export const failText = (c) => (c.label === 'problem' ? maskIn(c.detail) : FAIL_TEXT[c.label] || c.label + ' is missing');

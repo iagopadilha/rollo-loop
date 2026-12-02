@@ -10,17 +10,13 @@ import { SystemSection } from './settings_system.js';
 import { ProvidersSection } from './settings_providers.js';
 import { AgentsSection, QualitySection } from './settings_agents.js';
 import { NotificationsV3Section } from './settings_notify.js';
-import { startTour } from '../components/tour.js';
-import { SettingsGroup, SettingsRow } from '../components/settings_ui.js';
+import { OnboardingSettingsGroup } from '../components/why_panel.js';
 
-/** General: the look of the app and the guided tour. */
+/** General: the look of the app, loop behavior and onboarding walkthrough. */
 function GeneralSection() {
   return html`<${AppearanceSection} />
     <${LoopRunGroup} />
-    <${SettingsGroup} id="st-tour" title="Guided tour" desc="A step-by-step walk through the screens: what each setting is for and how to start your first loop.">
-      <${SettingsRow} label="Start the tour again" desc="It opens on the projects screen and moves through Settings with you.">
-        <button type="button" class="btn btn-sm" id="st-tour-restart" onClick=${() => startTour(0)}>Start tour</button><//>
-    <//>`;
+    <${OnboardingSettingsGroup} />`;
 }
 
 const SECTIONS = [

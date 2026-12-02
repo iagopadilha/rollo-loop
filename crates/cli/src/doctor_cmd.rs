@@ -42,13 +42,12 @@ pub struct Args {
     toolkit_optional: bool,
 }
 
-/// `(problems, warnings)` for the toolkit skills that are missing: one line per skill, required = problem (fails the doctor), optional = warning.
+/// `(problems, warnings)` for the toolkit skills that are missing: toolkit is optional, so missing skills warn instead of failing doctor.
 fn toolkit_skill_messages(rows: &[Value]) -> (Vec<String>, Vec<String>) {
     let line = |kind: &str, row: &Value| format!("craft-dev-toolkit lacks the {kind} skill `{0}` (skills/{0}/SKILL.md not found)", row["skill"].as_str().unwrap_or(""));
     let missing = |row: &&Value| row["present"] != true;
-    let problems = rows.iter().filter(|r| r["required"] == true).filter(missing).map(|r| line("required", r)).collect();
-    let warnings = rows.iter().filter(|r| r["required"] != true).filter(missing).map(|r| line("optional", r)).collect();
-    (problems, warnings)
+    let warnings = rows.iter().filter(missing).map(|r| line(if r["required"] == true { "recommended" } else { "optional" }, r)).collect();
+    (vec![], warnings)
 }
 
 fn build_diagnostics(env: &Env, project_folders: &[String]) -> Value {

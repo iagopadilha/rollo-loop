@@ -23,8 +23,22 @@ use std::sync::{LazyLock, RwLock};
 
 pub const CONFIG_KEY: &str = "providers";
 pub const REF_PREFIX: &str = "provider:";
-pub const KINDS: [&str; 5] = ["claude-subscription", "claude-oauth-token", "anthropic-api-key", "anthropic-gateway", "custom-cli"];
+pub const KINDS: [&str; 9] = [
+    "claude-subscription",
+    "claude-oauth-token",
+    "anthropic-api-key",
+    "anthropic-gateway",
+    "gemini-cli",
+    "codex-cli",
+    "agy-cli",
+    "opencode-cli",
+    "custom-cli",
+];
 const DEFAULT_COMMAND: &str = "claude";
+const GEMINI_COMMAND: &str = "gemini";
+const CODEX_COMMAND: &str = "codex";
+const AGY_COMMAND: &str = "agy";
+const OPENCODE_COMMAND: &str = "opencode";
 const ID_MAX: usize = 32;
 
 #[derive(Clone, Debug, PartialEq, Default)]
@@ -52,9 +66,46 @@ impl Provider {
 
     pub fn command_or_default(&self) -> String {
         if self.command.trim().is_empty() {
-            DEFAULT_COMMAND.to_string()
+            match self.kind.as_str() {
+                "gemini-cli" => GEMINI_COMMAND.to_string(),
+                "codex-cli" => CODEX_COMMAND.to_string(),
+                "agy-cli" => AGY_COMMAND.to_string(),
+                "opencode-cli" => OPENCODE_COMMAND.to_string(),
+                _ => DEFAULT_COMMAND.to_string(),
+            }
         } else {
             self.command.trim().to_string()
+        }
+    }
+
+    pub fn is_gemini(&self) -> bool {
+        self.kind == "gemini-cli" || crate::claude_accounts::command_base_name(&self.command_or_default()).eq_ignore_ascii_case("gemini")
+    }
+
+    pub fn cli_label(&self) -> &'static str {
+        match self.kind.as_str() {
+            "gemini-cli" => "Gemini CLI",
+            "codex-cli" => "Codex",
+            "agy-cli" => "Antigravity",
+            "opencode-cli" => "OpenCode",
+            "custom-cli" => {
+                let base = crate::claude_accounts::command_base_name(&self.command_or_default());
+                if base.eq_ignore_ascii_case("gemini") {
+                    "Gemini CLI"
+                } else if base.eq_ignore_ascii_case("agy") {
+                    "Antigravity"
+                } else if base.eq_ignore_ascii_case("codex") {
+                    "Codex"
+                } else if base.eq_ignore_ascii_case("opencode") {
+                    "OpenCode"
+                } else {
+                    "Shell / Custom CLI"
+                }
+            }
+            "anthropic-gateway" => "Anthropic Gateway",
+            "anthropic-api-key" => "Anthropic API",
+            "claude-oauth-token" => "Claude Code (token)",
+            _ => "Claude Code",
         }
     }
 
@@ -121,27 +172,150 @@ pub fn read(config: &Map<String, Value>) -> Vec<Provider> {
     migrated(config)
 }
 
-/// Providers equivalent to the old keys: the main command and each fallback, all `claude-subscription` (or `custom-cli` for a non-claude
-/// command).
+/// Providers equivalent to the old keys: the main command and each fallback, auto-detecting Gemini CLI when `claude` is absent and `gemini`
+/// is installed on this machine.
 pub fn migrated(config: &Map<String, Value>) -> Vec<Provider> {
     let main = text(config.get("claude_binary"));
-    let mut commands = vec![if main.is_empty() { DEFAULT_COMMAND.to_string() } else { main }];
+    let auto_gemini = main.is_empty()
+        && crate::claude_binaries::resolve(DEFAULT_COMMAND).is_empty()
+        && !crate::claude_binaries::resolve(GEMINI_COMMAND).is_empty();
+    let mut commands = vec![if !main.is_empty() {
+        main
+    } else if auto_gemini {
+        GEMINI_COMMAND.to_string()
+    } else {
+        DEFAULT_COMMAND.to_string()
+    }];
     commands.extend(crate::claude_binaries::read_fallbacks(config.get("claude_fallback_binaries").unwrap_or(&Value::Null)));
     commands
         .into_iter()
         .enumerate()
         .map(|(position, command)| {
             let base = crate::claude_accounts::command_base_name(&command);
+            let is_claude = base.eq_ignore_ascii_case("claude");
+            let is_gemini = base.eq_ignore_ascii_case("gemini");
             Provider {
                 id: if position == 0 { "main".into() } else { clean_id(&format!("cli-{base}")) },
-                name: if position == 0 { "Claude (subscription)".into() } else { format!("`{base}`") },
-                kind: if base.eq_ignore_ascii_case("claude") { "claude-subscription".into() } else { "custom-cli".into() },
+                name: if position == 0 {
+                    if is_gemini { "Gemini CLI".into() } else { "Claude (subscription)".into() }
+                } else if is_gemini {
+                    "Gemini CLI".into()
+                } else {
+                    format!("`{base}`")
+                },
+                kind: if is_claude {
+                    "claude-subscription".into()
+                } else if is_gemini {
+                    "gemini-cli".into()
+                } else {
+                    "custom-cli".into()
+                },
                 enabled: true,
-                command: if command == DEFAULT_COMMAND { String::new() } else { command },
+                command: if command == DEFAULT_COMMAND || (is_gemini && command == GEMINI_COMMAND) { String::new() } else { command },
                 ..Provider::default()
             }
         })
         .collect()
+}
+
+/// CLIs auto-detected on this machine (Claude Code, Gemini CLI, Codex, Antigravity, OpenCode).
+pub fn detect_clis() -> Vec<Value> {
+    [
+        ("claude", "Claude Code", "claude-subscription", "claude", &[][..]),
+        ("gemini", "Gemini CLI", "gemini-cli", "gemini", &[][..]),
+        ("codex", "Codex", "codex-cli", "codex", &["--no-daemon"][..]),
+        ("agy", "Antigravity", "agy-cli", "agy", &[][..]),
+        ("opencode", "OpenCode", "opencode-cli", "opencode", &[][..]),
+    ]
+    .iter()
+    .map(|(id, label, kind, cmd, default_args)| {
+        let path = crate::claude_binaries::resolve(cmd);
+        json!({
+            "id": id,
+            "label": label,
+            "kind": kind,
+            "command": cmd,
+            "default_args": default_args,
+            "found": !path.is_empty(),
+            "path": path,
+        })
+    })
+    .collect()
+}
+
+/// Curated preset models per provider kind.
+pub fn models_for_kind(kind: &str) -> Vec<(&'static str, &'static str)> {
+    match kind {
+        "gemini-cli" => vec![
+            ("gemini-2.5-pro", "Gemini 2.5 Pro"),
+            ("gemini-2.5-flash", "Gemini 2.5 Flash"),
+            ("gemini-2.0-flash", "Gemini 2.0 Flash"),
+        ],
+        "codex-cli" => vec![
+            ("o3", "OpenAI o3"),
+            ("o4-mini", "OpenAI o4-mini"),
+            ("gpt-5", "GPT-5"),
+        ],
+        "agy-cli" => vec![
+            ("gemini-2.5-pro", "Gemini 2.5 Pro"),
+            ("claude-sonnet-4-5", "Claude Sonnet 4.5"),
+            ("claude-opus-4-1", "Claude Opus 4.1"),
+            ("gemini-2.5-flash", "Gemini 2.5 Flash"),
+        ],
+        "opencode-cli" => vec![
+            ("anthropic/claude-sonnet-4-5", "Claude Sonnet 4.5"),
+            ("openai/o3", "OpenAI o3"),
+            ("google/gemini-2.5-pro", "Gemini 2.5 Pro"),
+        ],
+        _ => vec![("opus", "Opus"), ("sonnet", "Sonnet"), ("haiku", "Haiku")],
+    }
+}
+
+/// Models available across the enabled providers in `config` (used by Settings > Agents).
+pub fn available_models(config: &Map<String, Value>) -> Vec<Value> {
+    let list = read(config);
+    let active: Vec<&Provider> = list.iter().filter(|p| p.enabled).collect();
+    let source = if active.is_empty() { list.iter().collect::<Vec<_>>() } else { active };
+    let mut out: Vec<Value> = Vec::new();
+    let mut seen: Vec<String> = Vec::new();
+    for provider in source {
+        for (id, label) in models_for_kind(&provider.kind) {
+            if !seen.iter().any(|s| s == id) {
+                seen.push(id.to_string());
+                out.push(json!({"id": id, "label": label, "provider": provider.name, "kind": provider.kind}));
+            }
+        }
+        for custom in [&provider.model_orchestrator, &provider.model_agents] {
+            let m = custom.trim();
+            if !m.is_empty() && !seen.iter().any(|s| s == m) {
+                seen.push(m.to_string());
+                out.push(json!({"id": m, "label": m, "provider": provider.name, "kind": provider.kind}));
+            }
+        }
+    }
+    out
+}
+
+/// Summary of the first enabled provider (for sidebar indicator and diagnostics).
+pub fn active_summary(config: &Map<String, Value>, data_dir: &Path) -> Value {
+    let configured = config.get(CONFIG_KEY).and_then(Value::as_array).is_some();
+    let list = read(config);
+    let Some(provider) = list.iter().find(|p| p.enabled).or_else(|| list.first()) else {
+        return Value::Null;
+    };
+    let command = provider.command_or_default();
+    let path = crate::claude_binaries::resolve(&command);
+    json!({
+        "id": provider.id,
+        "name": provider.name,
+        "kind": provider.kind,
+        "cli_label": provider.cli_label(),
+        "command": command,
+        "found": !path.is_empty(),
+        "path": path,
+        "auto_detected": !configured,
+        "problems": problems(provider, data_dir),
+    })
 }
 
 /// Name of the secret of a provider in the secrets store.
@@ -187,6 +361,22 @@ pub fn environment(provider: &Provider, data_dir: &Path) -> Vec<(String, String)
                 gateway.push(("ANTHROPIC_AUTH_TOKEN".into(), token));
             }
             gateway
+        }
+        "gemini-cli" => {
+            let key = secret();
+            if key.is_empty() {
+                vec![]
+            } else {
+                vec![("GEMINI_API_KEY".into(), key)]
+            }
+        }
+        "codex-cli" => {
+            let key = secret();
+            if key.is_empty() {
+                vec![]
+            } else {
+                vec![("OPENAI_API_KEY".into(), key)]
+            }
         }
         _ => vec![],
     };

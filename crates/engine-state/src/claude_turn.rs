@@ -69,11 +69,26 @@ pub fn isolation_environment(ctx: &AppCtx, cwd: &str) -> Vec<(String, String)> {
     runtime_isolation::isolation_env(&runtime_isolation::write_allowlist_file(&ctx.env, &ctx.data_dir(), &allowlist))
 }
 
-/// The full argv of one turn.
+/// The full argv of one turn (Claude Code or Gemini CLI).
 pub fn claude_command(ctx: &AppCtx, opts: &LoopOpts, prompt: &str) -> Vec<String> {
     let provider = current_claude(opts);
     crate::providers::set_active(&provider); // the turn's environment adds this provider's sign-in (push_lock_env)
     let mut argv = claude_binaries::base_argv(&provider);
+    let is_gemini = crate::providers::by_ref(&provider).is_some_and(|p| p.is_gemini())
+        || crate::claude_accounts::command_base_name(&provider).eq_ignore_ascii_case("gemini");
+    if is_gemini {
+        for item in ["-p", prompt, "--output-format", "stream-json", "--yolo"] {
+            argv.push(item.to_string());
+        }
+        match crate::providers::orchestrator_model_of(&provider) {
+            Some(model) => argv.extend(["--model".to_string(), model]),
+            None => argv.extend(model_arguments(opts)),
+        }
+        for dir in opts.extra_worktrees.iter().chain(opts.reference_dirs.iter()) {
+            argv.extend(["--include-directories".to_string(), dir.clone()]);
+        }
+        return argv;
+    }
     // each non-primary worktree is granted as `--add-dir=<path>` (the `=` form: the flag is variadic and would swallow what follows); each
     // `reference` repo (read only, no worktree) is granted the same way, as its own folder
     let extra_dirs: Vec<String> = opts.extra_worktrees.iter().chain(opts.reference_dirs.iter()).map(|p| format!("--add-dir={p}")).collect();

@@ -1,6 +1,6 @@
-# Contributing to rolo-loop
+# Contributing to rollo-loop
 
-Thanks for helping. This repository holds the rolo-loop plugin (orchestrator skill, agents, guard hook) and the `harness` binary (engine, local panel, CLI).
+Thanks for helping. This repository holds the rollo-loop plugin (orchestrator skill, agents, guard hook) and the `harness` binary (engine, local panel, CLI).
 
 ## Ground rules
 

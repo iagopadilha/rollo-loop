@@ -74,13 +74,27 @@ fn read_head(path: &Path) -> String {
     String::from_utf8_lossy(&text).into_owned()
 }
 
-/// The plugin a skills folder of the plugin cache belongs to (`.../cache/<market>/<plugin>/<version>/...`), or `plugin`.
+/// The plugin or CLI a skills folder belongs to (`.../cache/<market>/<plugin>/<version>/...`, `~/.gemini/config/plugins/<name>/skills`, etc.).
 fn plugin_label(skills_dir: &Path) -> String {
     let parts: Vec<String> = skills_dir.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect();
-    match parts.iter().position(|p| p == "cache") {
-        Some(i) if parts.len() > i + 2 => format!("plugin: {}", parts[i + 2]),
-        _ => "plugin".to_string(),
+    if let Some(i) = parts.iter().position(|p| p == "cache") {
+        if parts.len() > i + 2 {
+            return format!("plugin: {}", parts[i + 2]);
+        }
     }
+    if let Some(i) = parts.iter().position(|p| p == ".gemini") {
+        if let Some(p_idx) = parts.iter().position(|p| p == "plugins") {
+            if parts.len() > p_idx + 1 {
+                return format!("gemini plugin: {}", parts[p_idx + 1]);
+            }
+        }
+        let _ = i;
+        return "gemini".to_string();
+    }
+    if parts.iter().any(|p| p == ".agents") {
+        return "agents".to_string();
+    }
+    "plugin".to_string()
 }
 
 fn valid_skill_name(name: &str) -> bool {
@@ -135,7 +149,67 @@ impl SkillsCatalogService<'_> {
             .and_then(Value::as_array)
             .map(|a| a.iter().filter_map(|v| v.as_str().map(|s| s.trim().to_string())).filter(|s| !s.is_empty()).collect())
             .unwrap_or_default();
-        json!({"ok": true, "skills": rows, "total": total, "truncated": total > rows.len(), "released": released, "standards_warning": self.standards_warning(&root)})
+        let custom_profiles = config.get(runtime_isolation::PROFILE_SKILLS_KEY).and_then(Value::as_object);
+        let profiles: Vec<Value> = runtime_isolation::CONFIGURABLE_PROFILES
+            .iter()
+            .map(|(id, label, desc)| {
+                let default_skills = runtime_isolation::default_skills_for(id);
+                let saved = custom_profiles.and_then(|m| m.get(*id)).and_then(Value::as_array).map(|a| {
+                    a.iter().filter_map(Value::as_str).map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect::<Vec<_>>()
+                });
+                let customized = saved.is_some();
+                let skills = saved.unwrap_or_else(|| default_skills.clone());
+                json!({"id": id, "label": label, "description": desc, "default_skills": default_skills, "skills": skills, "customized": customized})
+            })
+            .collect();
+        json!({"ok": true, "skills": rows, "total": total, "truncated": total > rows.len(), "released": released, "profiles": profiles, "standards_warning": self.standards_warning(&root)})
+    }
+
+    /// Saves per-stage skills (`{"profile": "<id>", "skills": [...]}` or `{"profile": "<id>", "reset": true}`) in `config.json` (`loop_profile_skills`).
+    pub fn save_profile(&self, body: &Value) -> crate::domain::errors::Result<Value> {
+        use crate::domain::errors::{AppError, Kind};
+        let profile = body.get("profile").and_then(Value::as_str).unwrap_or("").trim();
+        if !runtime_isolation::CONFIGURABLE_PROFILES.iter().any(|(id, _, _)| *id == profile) {
+            return Err(AppError::new(Kind::InvalidSetting, format!("unknown stage profile: {profile}")));
+        }
+        let mut stored = self
+            .app
+            .settings
+            .read_all_or_empty()
+            .get(runtime_isolation::PROFILE_SKILLS_KEY)
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default();
+        if body.get("reset") == Some(&Value::Bool(true)) {
+            stored.remove(profile);
+        } else {
+            let Some(arr) = body.get("skills").and_then(Value::as_array) else {
+                return Err(AppError::new(Kind::InvalidSetting, "skills must be a list"));
+            };
+            let mut clean: Vec<String> = Vec::new();
+            for item in arr {
+                let Some(s) = item.as_str() else {
+                    return Err(AppError::new(Kind::InvalidSetting, "skills must be a list of text"));
+                };
+                let name = s.trim();
+                if name.is_empty() {
+                    continue;
+                }
+                if !valid_skill_name(name) {
+                    return Err(AppError::new(Kind::InvalidSetting, format!("invalid skill name: {name}")));
+                }
+                if !clean.iter().any(|x| x == name) {
+                    clean.push(name.to_string());
+                }
+            }
+            stored.insert(profile.to_string(), json!(clean));
+        }
+        if stored.is_empty() {
+            let _ = self.app.settings.remove_key(runtime_isolation::PROFILE_SKILLS_KEY);
+        } else {
+            self.app.settings.set_value(runtime_isolation::PROFILE_SKILLS_KEY, Value::Object(stored))?;
+        }
+        Ok(self.get(""))
     }
 
     /// One line when the root `CLAUDE.md` binds Standards slots that the loop ignores because the repository lists subprojects (SK1), else null.

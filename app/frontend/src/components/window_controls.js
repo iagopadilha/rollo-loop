@@ -5,18 +5,18 @@ import { html, useState, useEffect } from '../util/preact.js';
 import { isDesktop, minimizeWindow, toggleZoom, closeWindow, toggleSidebar, sidebarState, onSidebarChange } from '../util/desktop.js';
 
 const GLYPHS = {
-  close: html`<path d="M2.6 2.6l2.8 2.8M5.4 2.6L2.6 5.4" stroke-width="1.1" stroke-linecap="round" />`,
-  min: html`<path d="M2.2 4h3.6" stroke-width="1.1" stroke-linecap="round" />`,
-  zoom: html`<path d="M2.3 5.7V2.3h3.4z M5.7 2.3v3.4H2.3z" stroke="none" fill="currentColor" />`,
+  close: html`<path d="M2.8 2.8l4.4 4.4M7.2 2.8L2.8 7.2" stroke-width="1.3" stroke-linecap="round" />`,
+  min: html`<path d="M2.4 5h5.2" stroke-width="1.3" stroke-linecap="round" />`,
+  zoom: html`<path d="M2.6 7.4V2.6h4.8z M7.4 2.6v4.8H2.6z" stroke="none" fill="currentColor" />`,
 };
-const LIGHTS = [['close', 'Close window', closeWindow], ['min', 'Minimize', minimizeWindow], ['zoom', 'Zoom', toggleZoom]];
+const LIGHTS = [['close', 'Close window', closeWindow], ['min', 'Minimize', minimizeWindow], ['zoom', 'Maximize / fullscreen', toggleZoom]];
 
-/** where: 'side' | 'head' (a class for the CSS placement rules). */
+/** where: 'side' | 'head' | 'end' (a class for the CSS placement rules). */
 export function TrafficLights({ where }) {
   if (!isDesktop()) return null;
   return html`<div class=${'tl-group tl-in-' + where} role="group" aria-label="Window">
     ${LIGHTS.map(([kind, label, action]) => html`<button key=${kind} type="button" class=${'tl tl-' + kind} aria-label=${label} title=${label} onClick=${action}>
-      <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true" focusable="false" fill="none" stroke="currentColor">${GLYPHS[kind]}</svg></button>`)}
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" focusable="false" fill="none" stroke="currentColor">${GLYPHS[kind]}</svg></button>`)}
   </div>`;
 }
 

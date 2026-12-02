@@ -13,7 +13,7 @@ use tauri_plugin_updater::UpdaterExt;
 
 const FIRST_CHECK_DELAY: Duration = Duration::from_secs(30);
 const CHECK_EVERY: Duration = Duration::from_secs(6 * 60 * 60);
-const TITLE: &str = "Rolo Loop";
+const TITLE: &str = "Rollo Loop";
 
 /// One check at a time (the timer and the tray may ask together).
 static CHECKING: AtomicBool = AtomicBool::new(false);
@@ -78,14 +78,14 @@ async fn run_check(app: &AppHandle, asked: bool) -> Result<(), String> {
         Next::UpToDate { tell: false } => {}
         Next::WaitForIdle { version, tell: true } => tell(
             app,
-            &format!("Rolo Loop {version} is available. A loop or a job is running: check again when it finishes, so the update does not stop it."),
+            &format!("Rollo Loop {version} is available. A loop or a job is running: check again when it finishes, so the update does not stop it."),
             MessageDialogKind::Info,
         ),
         Next::WaitForIdle { .. } => {}
         Next::Ask { version } => {
             let install = app
                 .dialog()
-                .message(format!("Rolo Loop {version} is available (you have {}).\n\nInstall it now? The app closes and opens again.", app.package_info().version))
+                .message(format!("Rollo Loop {version} is available (you have {}).\n\nInstall it now? The app closes and opens again.", app.package_info().version))
                 .title(TITLE)
                 .buttons(MessageDialogButtons::OkCancelCustom("Install now".into(), "Later".into()))
                 .blocking_show();

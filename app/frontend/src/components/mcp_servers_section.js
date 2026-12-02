@@ -101,6 +101,6 @@ export function McpServersSection() {
     <//>
     ${notes.map((n, i) => html`<${Note} key=${i} kind="warn">${n}<//>`)}
     ${error ? html`<${Note} kind="err">${error}<//>` : null}
-    <div class="st-savebar"><button type="button" class="btn btn-sm btn-primary" id="mcp-save" disabled=${busy || !changed} onClick=${save}>Save MCP servers</button></div>
+    <div class="st-savebar" hidden=${!changed}><button type="button" class="btn btn-sm btn-primary" id="mcp-save" disabled=${busy || !changed} onClick=${save}>Save MCP servers</button></div>
   </div>`;
 }

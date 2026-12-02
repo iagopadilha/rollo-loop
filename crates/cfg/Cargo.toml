@@ -1,7 +1,7 @@
 [package]
 publish = false
 name = "cfg"
-description = "Configuration, environment layers and plugin/toolkit locator for rolo-loop"
+description = "Configuration, environment layers and plugin/toolkit locator for rollo-loop"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -1,4 +1,4 @@
-"""Writes the Rolo Loop brand files from the mascot art (app/frontend/src/components/rolo_art.js):
+"""Writes the Rollo Loop brand files from the mascot art (app/frontend/src/components/rolo_art.js):
 
   crates/desktop/icons/icon.svg      app icon source (then: cd crates/desktop && cargo tauri icon icons/icon.svg -o icons)
   app/frontend/assets/rolo.svg       favicon and static mark of the panel
@@ -36,7 +36,7 @@ def rects(entries):
     return ''.join(out)
 
 
-def svg(art, size, tile=True, running=False, title='Rolo Loop'):
+def svg(art, size, tile=True, running=False, title='Rollo Loop'):
     box = f'{-PAD} {-PAD} {200 + 2 * PAD} {200 + 2 * PAD}' if tile else '0 0 200 200'
     turn = ';'.join(f'{360 / STEPS * i:g} {HUB[0]} {HUB[1]}' for i in range(STEPS + 1))
     spin = f'<animateTransform attributeName="transform" type="rotate" values="{turn}" dur="1.1s" calcMode="discrete" repeatCount="indefinite"/>' if running else ''

@@ -29,10 +29,9 @@ fn the_marketplace_points_at_the_plugin_folder_by_name() {
 }
 
 #[test]
-fn the_kit_dependency_is_declared_and_allowed_across_marketplaces() {
+fn the_kit_dependency_is_optional_and_allowed_across_marketplaces() {
     let plugin = json("plugin/.claude-plugin/plugin.json");
-    assert_eq!(plugin["dependencies"][0]["name"], "craft-dev-toolkit");
-    assert_eq!(plugin["dependencies"][0]["version"], ">=0.4.0 <0.5.0");
+    assert!(plugin.get("dependencies").is_none() || plugin["dependencies"].as_array().is_some_and(Vec::is_empty));
     assert_eq!(json(".claude-plugin/marketplace.json")["allowCrossMarketplaceDependenciesOn"][0], "craft-dev-toolkit");
 }
 

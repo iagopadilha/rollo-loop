@@ -1,5 +1,5 @@
 {
-  "name": "rolo-loop",
+  "name": "rollo-loop",
   "owner": {
     "name": "Iago Boardman Padilha"
   },
@@ -7,7 +7,7 @@
   "description": "Loop engineering for AI coding agents (Claude Code or a compatible CLI): orchestrator, spec-driven engine, subagents and guard hook, plus a local control panel and desktop app that run the unattended loop with a graph view, on your subscription or a pay-per-use API key, in the order you choose.",
   "plugins": [
     {
-      "name": "rolo-loop",
+      "name": "rollo-loop",
       "source": "./plugin",
       "description": "Orchestrator skill, subagents and guard hook. Pairs with the harness executable (harness install), which runs the loop and shows it as a graph.",
       "version": "0.4.0"

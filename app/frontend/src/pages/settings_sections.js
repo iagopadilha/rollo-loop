@@ -7,6 +7,7 @@ import { maskHome } from '../util/format.js';
 import { appApi } from '../api/api_client.js';
 import { toast } from '../components/toast.js';
 import { getTheme, setTheme, onThemeChange } from '../util/theme.js';
+import { getWindowControlsSide, setWindowControlsSide, onWindowControlsSideChange } from '../util/desktop.js';
 import { ctx } from './panel/context.js';
 import { ClaudeTotals } from './panel/claude_badge.js';
 import { SettingsGroup, SettingsRow, SettingsBlock, Toggle, SelectField, TextField, TextArea, Note, SavedMark, useSavedFlash, Loading } from '../components/settings_ui.js';
@@ -142,12 +143,16 @@ export function ProjectsSection() {
 }
 
 const THEME_CHOICES = [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']];
+const CONTROLS_CHOICES = [['left', 'Left (default)'], ['right', 'Right']];
 
-/** Appearance: Light / Dark / System, a radio group (arrows move and select, Tab leaves the group). */
+/** Appearance: Light / Dark / System + Window controls side (Left / Right, default Left). */
 export function AppearanceSection() {
   const [mode, setMode] = useState(getTheme());
+  const [side, setSide] = useState(getWindowControlsSide());
   useEffect(() => onThemeChange(setMode), []);
+  useEffect(() => onWindowControlsSideChange(setSide), []);
   const choose = (value) => { setTheme(value); setMode(value); };
+  const chooseSide = (value) => { setWindowControlsSide(value); setSide(value); };
   const onKey = (e) => {
     const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
     if (!keys[e.key]) return;
@@ -158,11 +163,16 @@ export function AppearanceSection() {
     const el = e.currentTarget.querySelector('[data-theme-choice="' + next + '"]');
     if (el) el.focus();
   };
-  return html`<${SettingsGroup} title="Theme" id="st-theme">
+  return html`<${SettingsGroup} title="Theme & window" id="st-theme">
     <${SettingsRow} label="Appearance" labelId="set-l-appearance" desc="Light, dark, or follow the system. Saved on this device.">
       <div class="st-seg" role="radiogroup" aria-labelledby="set-l-appearance" onKeyDown=${onKey}>
         ${THEME_CHOICES.map(([value, label]) => html`<button key=${value} type="button" role="radio" class=${'st-seg-opt' + (mode === value ? ' is-on' : '')}
           aria-checked=${mode === value ? 'true' : 'false'} tabindex=${mode === value ? 0 : -1} data-theme-choice=${value} onClick=${() => choose(value)}>${label}</button>`)}
+      </div><//>
+    <${SettingsRow} label="Window buttons position" labelId="set-l-controls-side" desc="Where minimize, fullscreen and close sit in the desktop app (default: left).">
+      <div class="st-seg" role="radiogroup" aria-labelledby="set-l-controls-side">
+        ${CONTROLS_CHOICES.map(([value, label]) => html`<button key=${value} type="button" role="radio" class=${'st-seg-opt' + (side === value ? ' is-on' : '')}
+          aria-checked=${side === value ? 'true' : 'false'} tabindex=${side === value ? 0 : -1} data-controls-choice=${value} onClick=${() => chooseSide(value)}>${label}</button>`)}
       </div><//>
   <//>`;
 }

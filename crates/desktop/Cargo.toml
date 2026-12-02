@@ -1,7 +1,7 @@
 [package]
 publish = false
 name = "desktop"
-description = "Rolo Loop desktop app: a Tauri window over the panel server it runs in-process"
+description = "Rollo Loop desktop app: a Tauri window over the panel server it runs in-process"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,7 +10,7 @@ repository.workspace = true
 rust-version.workspace = true
 
 [[bin]]
-name = "rolo-loop"
+name = "rollo-loop"
 path = "src/main.rs"
 
 [build-dependencies]

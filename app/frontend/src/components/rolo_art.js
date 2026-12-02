@@ -1,4 +1,4 @@
-/* Rolo, the mouse in the wheel: the Rolo Loop mascot (pixel art on a 200x200 grid, crisp edges).
+/* Rolo, the mouse in the wheel: the Rollo Loop mascot (pixel art on a 200x200 grid, crisp edges).
    Layers so the loading screen can animate it: `rim` (static), `spokes` (turn), `body` (bounces), `feetA` / `feetB` (alternate).
    Each layer maps a color to rectangles "x y w h". The rim and spokes come from the design reference; the mouse (body, feet) from tools/rolo_mouse_art.py: edit it there, not here. */
 export const ROLO_LAYERS = {

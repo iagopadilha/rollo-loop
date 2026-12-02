@@ -16,9 +16,9 @@ use std::path::{Path, PathBuf};
 
 pub const SKILL_DIR_VARIABLE: &str = "LOOP_SKILL_DIR";
 pub const PLUGIN_ROOT_VARIABLE: &str = "CLAUDE_PLUGIN_ROOT";
-pub const PLUGIN_NAME: &str = "rolo-loop";
-/// Ids the plugin had before (agent-maestro, then claude-maestro before it); an install made under one keeps working.
-pub const LEGACY_PLUGIN_NAMES: [&str; 2] = ["agent-maestro", "claude-maestro"];
+pub const PLUGIN_NAME: &str = "rollo-loop";
+/// Ids the plugin had before (rolo-loop, agent-maestro, claude-maestro); an install made under one keeps working.
+pub const LEGACY_PLUGIN_NAMES: [&str; 3] = ["rolo-loop", "agent-maestro", "claude-maestro"];
 pub const TOOLKIT_PLUGIN_NAME: &str = "craft-dev-toolkit";
 /// Older ids of the toolkit plugin: an install made under them is still found.
 pub const LEGACY_TOOLKIT_PLUGIN_NAMES: [&str; 1] = ["claude-craft-kit"];

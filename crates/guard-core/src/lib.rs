@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! Policy engine of the rolo-loop guard.
+//! Policy engine of the rollo-loop guard.
 
 pub mod call_forms;
 pub mod check;

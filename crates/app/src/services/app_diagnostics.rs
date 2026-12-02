@@ -146,7 +146,7 @@ impl AppDiagnosticsService<'_> {
     }
 
     /// `[{"folder", "slot", "skill", "resolved"}]` for every Standards binding of the given projects (root and subprojects), resolved the way the
-    /// runtime bundle does (user skills, toolkit, Rolo Loop plugin, installed plugins).
+    /// runtime bundle does (user skills, toolkit, Rollo Loop plugin, installed plugins).
     pub fn check_standards_bindings(&self, project_folders: &[String], toolkit_root: &str) -> Vec<Value> {
         let plugin_root = self.app.config.ctx.plugin_root_text();
         let others = runtime_isolation::installed_plugin_skill_dirs(&self.app.env);
@@ -181,36 +181,49 @@ impl AppDiagnosticsService<'_> {
         } else if !guard_blocks {
             problems.push("guard.exe did not block `git push` (expected code 2): do not run the loop unsupervised".into());
         }
-        let toolkit_root = self.find_toolkit();
-        if toolkit_root.is_empty() {
-            problems.push(format!("craft-dev-toolkit not found (the dev skills and the craft binary). In Claude Code run: {}", TOOLKIT_INSTALL_LINES.join(" ; ")));
-        }
-        let (toolkit_ok, toolkit_version) = Locator::toolkit_version_status(Path::new(&toolkit_root));
-        if !toolkit_ok {
-            problems.push(format!(
-                "toolkit {} found, {TOOLKIT_MIN_VERSION} needed: /plugin update craft-dev-toolkit@craft-dev-toolkit",
-                if toolkit_version.is_empty() { "(version unreadable, no bin/craft.exe)" } else { &toolkit_version }
-            ));
-        }
-        let missing_files = Locator::toolkit_missing_files(Path::new(&toolkit_root));
-        if !missing_files.is_empty() {
-            problems.push(format!("toolkit {toolkit_root} lacks {} (the loop calls it): /plugin update craft-dev-toolkit@craft-dev-toolkit, or, for a clone or source install, run tools/install-local.ps1 in the toolkit repository", missing_files.join(", ")));
-        }
         let mut warnings: Vec<String> = Vec::new();
+        let toolkit_root = self.find_toolkit();
+        let (toolkit_ok, toolkit_version) = if toolkit_root.is_empty() {
+            warnings.push(format!(
+                "craft-dev-toolkit not installed (optional — configure skills per stage in Settings > Skills and MCP, or install: {})",
+                TOOLKIT_INSTALL_LINES.join(" ; ")
+            ));
+            (true, String::new())
+        } else {
+            let (ok, ver) = Locator::toolkit_version_status(Path::new(&toolkit_root));
+            if !ok {
+                warnings.push(format!(
+                    "toolkit {} found, {TOOLKIT_MIN_VERSION} needed: /plugin update craft-dev-toolkit@craft-dev-toolkit",
+                    if ver.is_empty() { "(version unreadable, no bin/craft.exe)" } else { &ver }
+                ));
+            }
+            let missing_files = Locator::toolkit_missing_files(Path::new(&toolkit_root));
+            if !missing_files.is_empty() {
+                warnings.push(format!(
+                    "toolkit {toolkit_root} lacks {} (optional): /plugin update craft-dev-toolkit@craft-dev-toolkit, or run tools/install-local.ps1 in the toolkit repository",
+                    missing_files.join(", ")
+                ));
+            }
+            (ok, ver)
+        };
         let standards_rows = if project_folders.is_empty() { vec![] } else { self.check_standards_bindings(project_folders, &toolkit_root) };
         warnings.extend(standards_rows.iter().filter(|row| row["resolved"] != true).map(|row| {
             format!(
-                "standards: slot `{}` of {} is bound to `{}`, which is not installed (looked in ~/.claude/skills, the toolkit, the Rolo Loop plugin and the installed plugins)",
+                "standards: slot `{}` of {} is bound to `{}`, which is not installed (looked in ~/.claude/skills, ~/.gemini/config/skills, the toolkit, the Rollo Loop plugin and the installed plugins)",
                 row["slot"].as_str().unwrap_or(""),
                 row["folder"].as_str().unwrap_or(""),
                 row["skill"].as_str().unwrap_or("")
             )
         }));
+        let user_config = cfg::locator::read_user_config(&config.user_data_dir);
+        let detected_clis = engine_state::providers::detect_clis();
+        let active_provider = engine_state::providers::active_summary(&user_config, &config.user_data_dir);
         let claude_on_path = self.app.claude.is_available();
         let version = self.read_claude_version();
-        if !claude_on_path {
-            problems.push("`claude` command not found on the PATH".into());
-        } else if engine_state::notify_truthy(version.get("warning")) {
+        let any_cli_ready = claude_on_path || active_provider["found"] == true || detected_clis.iter().any(|c| c["found"] == true);
+        if !any_cli_ready {
+            problems.push("no AI agent CLI found on PATH (install `claude` or `gemini` CLI, or configure a custom CLI in Settings > AI providers)".into());
+        } else if claude_on_path && engine_state::notify_truthy(version.get("warning")) {
             warnings.push(text_or_empty(version.get("warning")));
         }
         problems.extend(
@@ -228,7 +241,7 @@ impl AppDiagnosticsService<'_> {
             "app_root_dir": config.app_root_dir.display().to_string(),
             "data_dir": config.user_data_dir.display().to_string(),
             "skill_dir": config.ctx.skill_dir.display().to_string(),
-            "toolkit": {"path": toolkit_root, "found": !toolkit_root.is_empty()},
+            "toolkit": {"path": toolkit_root, "found": !toolkit_root.is_empty(), "optional": true},
             "toolkit_version": {"found": toolkit_version, "min": TOOLKIT_MIN_VERSION, "ok": toolkit_ok},
             "toolkit_skills": self.check_toolkit_skills(&toolkit_root),
             "standards": standards_rows,
@@ -237,6 +250,8 @@ impl AppDiagnosticsService<'_> {
                 "on_path": claude_on_path, "binary_configured": !config.claude_binary.is_empty(), "version": version["version"], "version_output": version["output"],
                 "min_tested_version": version["min_tested_version"], "older_than_tested": version["older_than_tested"],
             },
+            "active_provider": active_provider,
+            "detected_clis": detected_clis,
             "claude_commands": Self::attach_usage(self.describe_claude_commands(), &usage_view),
             "claude_usage": usage_view,
             "notify_channels": channels,
@@ -305,9 +320,12 @@ mod tests {
         assert_eq!(report["toolkit"]["found"], false);
         assert_eq!(report["guard"]["found"], false);
         let problems: Vec<&str> = report["problems"].as_array().unwrap().iter().map(|p| p.as_str().unwrap()).collect();
+        let warnings: Vec<&str> = report["warnings"].as_array().unwrap().iter().map(|p| p.as_str().unwrap()).collect();
         assert!(
-            problems.iter().any(|p| p.starts_with("the plugin's bin/guard.exe was not found")) && problems.iter().any(|p| p.starts_with("craft-dev-toolkit not found")),
-            "{problems:?}"
+            problems.iter().any(|p| p.starts_with("the plugin's bin/guard.exe was not found"))
+                && !problems.iter().any(|p| p.starts_with("craft-dev-toolkit not found"))
+                && warnings.iter().any(|p| p.starts_with("craft-dev-toolkit not installed")),
+            "problems={problems:?} warnings={warnings:?}"
         );
         assert_eq!(report["notify_channels"].as_array().unwrap().len(), 5);
         assert!(report["notify_channels"].as_array().unwrap().iter().all(|c| c["required"] == false));

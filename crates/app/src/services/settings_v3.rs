@@ -142,7 +142,14 @@ impl SettingsV3<'_> {
                 item
             })
             .collect();
-        json!({"providers": items, "configured": configured, "kinds": providers::KINDS, "models": MODELS})
+        json!({
+            "providers": items,
+            "configured": configured,
+            "kinds": providers::KINDS,
+            "models": MODELS,
+            "detected_clis": providers::detect_clis(),
+            "active": providers::active_summary(&config, &data_dir),
+        })
     }
 
     /// Saves the whole list in the given order (ids cleaned, unknown kinds refused), re-reads the table the runs use and returns the list.
@@ -194,7 +201,11 @@ impl SettingsV3<'_> {
             return Ok(json!({"ok": false, "error": problems.join("; ")}));
         }
         let mut argv = engine_state::claude_binaries::base_argv(&provider.reference());
-        argv.extend(["-p".to_string(), TEST_PROMPT.to_string(), "--output-format".to_string(), "json".to_string(), "--max-turns".to_string(), "1".to_string()]);
+        if provider.is_gemini() {
+            argv.extend(["-p".to_string(), TEST_PROMPT.to_string(), "--output-format".to_string(), "json".to_string(), "--yolo".to_string()]);
+        } else {
+            argv.extend(["-p".to_string(), TEST_PROMPT.to_string(), "--output-format".to_string(), "json".to_string(), "--max-turns".to_string(), "1".to_string()]);
+        }
         if !provider.model_orchestrator.is_empty() {
             argv.extend(["--model".to_string(), provider.model_orchestrator.clone()]);
         }
@@ -209,7 +220,13 @@ impl SettingsV3<'_> {
         let (code, output, error) = self.app.processes.run_and_wait(&argv, &folder, TEST_TIMEOUT_SECONDS, Some(&stdin_text), &[], Some(&env));
         let seconds = (started.elapsed().as_secs_f64() * 10.0).round() / 10.0;
         let parsed = output.find('{').and_then(|start| serde_json::from_str::<Value>(&output[start..]).ok()).unwrap_or(Value::Null);
-        let reply = parsed.get("result").and_then(Value::as_str).unwrap_or("").trim().to_string();
+        let reply = parsed
+            .get("result")
+            .or_else(|| parsed.get("response"))
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_string();
         let model = parsed.get("modelUsage").and_then(Value::as_object).and_then(|m| m.keys().next().cloned()).unwrap_or_default();
         let failed = code != 0 || parsed.get("is_error") == Some(&Value::Bool(true)) || parsed.is_null();
         let why = if failed {
@@ -307,7 +324,13 @@ impl SettingsV3<'_> {
             })
             .collect();
         items.sort_by_key(|a| pipeline_position(a["name"].as_str().unwrap_or("")));
-        json!({"agents": items, "models": MODELS, "folder_found": folder.is_dir()})
+        let config = self.config();
+        json!({
+            "agents": items,
+            "models": MODELS,
+            "available_models": providers::available_models(&config),
+            "folder_found": folder.is_dir(),
+        })
     }
 
     /// Saves `{"agents": {"<name>": {"enabled": bool, "model": ""}}}` (only optional agents can be turned off).
@@ -320,8 +343,10 @@ impl SettingsV3<'_> {
             if !enabled && !OPTIONAL_AGENTS.contains(&name.as_str()) {
                 return Err(invalid(format!("{name} is part of the pipeline and cannot be turned off")));
             }
-            if !MODELS.contains(&model.as_str()) {
-                return Err(invalid(format!("model must be one of: inherit, {}", MODELS[1..].join(", "))));
+            let valid_model = model.is_empty()
+                || (model.len() <= 120 && model.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | ':' | '/' | '-')));
+            if !valid_model {
+                return Err(invalid(format!("invalid model id `{model}`")));
             }
             policy.insert(name.clone(), json!({"enabled": enabled, "model": model}));
         }
@@ -331,28 +356,46 @@ impl SettingsV3<'_> {
 
     // ---------------------------------------------------------------- quality gate
     pub fn get_quality(&self) -> Value {
-        let stored = self.config().get(QUALITY_KEY).and_then(|q| q.get("checks")).and_then(Value::as_object).cloned().unwrap_or_default();
+        let quality = self.config().get(QUALITY_KEY).cloned().unwrap_or(json!({}));
+        let stored = quality.get("checks").and_then(Value::as_object).cloned().unwrap_or_default();
+        let custom_rules = quality.get("custom_rules").and_then(Value::as_str).unwrap_or("").to_string();
         let checks: Vec<Value> = QUALITY_CHECKS
             .iter()
             .map(|(id, default, text)| json!({"id": id, "level": stored.get(*id).and_then(Value::as_str).unwrap_or(default), "default": default, "text": text}))
             .collect();
-        json!({"checks": checks, "levels": LEVELS})
+        json!({"checks": checks, "levels": LEVELS, "custom_rules": custom_rules})
     }
 
     pub fn save_quality(&self, body: &Value) -> Result<Value, AppError> {
-        let Some(map) = body.get("checks").and_then(Value::as_object) else { return Err(invalid("checks must be an object")) };
-        let mut checks = Map::new();
-        for (id, level) in map {
-            if !QUALITY_CHECKS.iter().any(|(known, _, _)| known == id) {
-                return Err(invalid(format!("unknown check {id}")));
+        let existing = self.config().get(QUALITY_KEY).cloned().unwrap_or(json!({}));
+        let mut checks = existing.get("checks").and_then(Value::as_object).cloned().unwrap_or_default();
+        if let Some(map) = body.get("checks").and_then(Value::as_object) {
+            checks.clear();
+            for (id, level) in map {
+                if !QUALITY_CHECKS.iter().any(|(known, _, _)| known == id) {
+                    return Err(invalid(format!("unknown check {id}")));
+                }
+                let level = level.as_str().unwrap_or("");
+                if !LEVELS.contains(&level) {
+                    return Err(invalid(format!("{id} must be block, warn or off")));
+                }
+                checks.insert(id.clone(), json!(level));
             }
-            let level = level.as_str().unwrap_or("");
-            if !LEVELS.contains(&level) {
-                return Err(invalid(format!("{id} must be block, warn or off")));
-            }
-            checks.insert(id.clone(), json!(level));
+        } else if body.get("custom_rules").is_none() {
+            return Err(invalid("checks must be an object"));
         }
-        self.app.settings.set_value(QUALITY_KEY, json!({"checks": checks}))?;
+        let custom_rules = match body.get("custom_rules") {
+            Some(Value::String(s)) => s.trim().chars().take(4000).collect::<String>(),
+            Some(Value::Null) => String::new(),
+            Some(_) => return Err(invalid("custom_rules must be text")),
+            None => existing.get("custom_rules").and_then(Value::as_str).unwrap_or("").to_string(),
+        };
+        let mut payload = Map::new();
+        payload.insert("checks".into(), Value::Object(checks));
+        if !custom_rules.is_empty() {
+            payload.insert("custom_rules".into(), json!(custom_rules));
+        }
+        self.app.settings.set_value(QUALITY_KEY, Value::Object(payload))?;
         Ok(self.get_quality())
     }
 
@@ -447,8 +490,8 @@ mod tests {
         let app = App::for_tests(dir.path());
         let s = app.settings_v3();
         assert!(s.save_agents(&json!({"agents": {"executor": {"enabled": false}}})).is_err());
-        assert!(s.save_agents(&json!({"agents": {"quality-gate": {"enabled": true, "model": "gpt"}}})).is_err());
-        assert!(s.save_agents(&json!({"agents": {"quality-gate": {"enabled": false, "model": "opus"}}})).is_ok());
+        assert!(s.save_agents(&json!({"agents": {"quality-gate": {"enabled": true, "model": "bad model!"}}})).is_err());
+        assert!(s.save_agents(&json!({"agents": {"quality-gate": {"enabled": false, "model": "gemini-2.5-pro"}}})).is_ok());
         assert_eq!(app.settings.read_all_or_empty()["agents"]["quality-gate"]["enabled"], false);
         let quality = s.save_quality(&json!({"checks": {"security": "block", "patterns": "off"}})).unwrap();
         let level = |id: &str| quality["checks"].as_array().unwrap().iter().find(|c| c["id"] == id).unwrap()["level"].clone();

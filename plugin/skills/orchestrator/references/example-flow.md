@@ -15,7 +15,7 @@ A walkthrough of one real use of the orchestrator on a made-up project, so you c
 | `verifier` | build, typecheck, lint of the feature | fix code |
 | `quality-gate` | reviews the feature's diff against the skills' standards | edit any file |
 | guard hook | blocks pushes, protected state, secrets, production writes for subagents | |
-| Rolo Loop app (`app/`) | the engine repeats turns unattended, validates state, notifies you; the local panel shows it all and takes your clicks | decide anything, approve for you |
+| Rollo Loop app (`app/`) | the engine repeats turns unattended, validates state, notifies you; the local panel shows it all and takes your clicks | decide anything, approve for you |
 
 ---
 

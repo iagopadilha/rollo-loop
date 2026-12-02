@@ -1,17 +1,17 @@
 # Desktop app and installers
 
-Rolo Loop ships as a Windows desktop app (Tauri 2, `crates/desktop`) with two installers built by `cargo tauri build`:
+Rollo Loop ships as a Windows desktop app (Tauri 2, `crates/desktop`) with two installers built by `cargo tauri build`:
 
 | File | Built by | Installs to | Admin | Use it when |
 |---|---|---|---|---|
-| `Rolo Loop_<version>_x64-setup.exe` | NSIS | `%LOCALAPPDATA%\Rolo Loop` (per user) | no | the normal download; the in-app updater uses it |
-| `Rolo Loop_<version>_x64_en-US.msi` | WiX | `%ProgramFiles%\Rolo Loop` (per machine) | yes | managed machines (Intune, GPO, `msiexec /qn`) |
+| `Rollo Loop_<version>_x64-setup.exe` | NSIS | `%LOCALAPPDATA%\Rollo Loop` (per user) | no | the normal download; the in-app updater uses it |
+| `Rollo Loop_<version>_x64_en-US.msi` | WiX | `%ProgramFiles%\Rollo Loop` (per machine) | yes | managed machines (Intune, GPO, `msiexec /qn`) |
 
 Both install the same files:
 
 ```
 <install folder>/
-  rolo-loop.exe               the app ("Rolo Loop" in the Start menu): runs the panel server in-process and shows it in its own window
+  rollo-loop.exe               the app ("Rollo Loop" in the Start menu): runs the panel server in-process and shows it in its own window
   .claude-plugin/marketplace.json  the folder is a local Claude Code marketplace
   plugin/                          skills, agents, hooks
     bin/harness.exe                the command line (on PATH after install)
@@ -21,7 +21,7 @@ Both install the same files:
 
 What else each installer does:
 
-- Start-menu shortcut "Rolo Loop" (Windows Search finds it) and an entry in Settings > Apps > Installed apps with the icon, publisher, version and Uninstall.
+- Start-menu shortcut "Rollo Loop" (Windows Search finds it) and an entry in Settings > Apps > Installed apps with the icon, publisher, version and Uninstall.
 - WebView2: Windows 11 has it; on Windows 10 the installer runs the embedded bootstrapper (needs internet, +1.8 MB).
 - `harness` on PATH: the NSIS installer runs `harness install --desktop-exe ... --path add` (user PATH; `--path remove` on uninstall). The MSI adds `<install>\plugin\bin` to the system PATH through a WiX fragment (`crates/desktop/windows/path.wxs`).
 - `~/.loop-harness/config.json` gets `app_root_dir`, `orchestrator_skill_dir` and `desktop_exe`. The app also fills them at every start (the MSI cannot write per-user files), and remembers `desktop_port` so the panel keeps the same address (and the same theme and layout preferences).
@@ -30,11 +30,11 @@ What else each installer does:
 
 ## After installing
 
-1. Open **Rolo Loop** from the Start menu.
+1. Open **Rollo Loop** from the Start menu.
 2. In Claude Code, add the plugin from the install folder:
    ```
-   /plugin marketplace add "%LOCALAPPDATA%\Rolo Loop"
-   /plugin install rolo-loop@rolo-loop
+   /plugin marketplace add "%LOCALAPPDATA%\Rollo Loop"
+   /plugin install rollo-loop@rollo-loop
    ```
 3. `harness doctor` in a new terminal.
 
@@ -70,7 +70,7 @@ Unsigned installers work, but Windows SmartScreen shows "Windows protected your 
 Every release carries `SHA256SUMS.txt` with the SHA-256 of each installer. Compare it with your download before running it:
 
 ```
-Get-FileHash -Algorithm SHA256 ".\Rolo Loop_<version>_x64-setup.exe"
+Get-FileHash -Algorithm SHA256 ".\Rollo Loop_<version>_x64-setup.exe"
 ```
 
 ## In-app updates
@@ -78,7 +78,7 @@ Get-FileHash -Algorithm SHA256 ".\Rolo Loop_<version>_x64-setup.exe"
 The updater (tauri-plugin-updater) needs a signing key pair, separate from Authenticode:
 
 ```
-cargo tauri signer generate -w ~/.tauri/rolo-loop.key
+cargo tauri signer generate -w ~/.tauri/rollo-loop.key
 ```
 
 Keep the private key and its password out of the repository (CI secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`); put the public key in `plugins.updater.pubkey`. Losing the private key means existing installs can no longer update. The release workflow publishes `latest.json` next to the installers on GitHub Releases.

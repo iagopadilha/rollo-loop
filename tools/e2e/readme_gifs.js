@@ -14,7 +14,7 @@ const pause = (page, ms) => page.waitForTimeout(ms);
 
 /** Each scene: a name and the steps it plays (every step checks the visible text for leaks). */
 const SCENES = [
-  ["rolo-loop-overview", async (page, app, id, check) => {
+  ["rollo-loop-overview", async (page, app, id, check) => {
     await page.goto(app, { waitUntil: "domcontentloaded" });
     await pause(page, 1800); // the splash: Rolo runs in the wheel
     await page.waitForSelector(".hub-row", { timeout: 10000 });
@@ -27,7 +27,7 @@ const SCENES = [
     await page.locator("main tbody tr, main [role=row], main .fl-row, main a[href*='feature']").first().click().catch(() => {});
     await pause(page, 1500); await check(); await pause(page, 1500);
   }],
-  ["rolo-loop-settings", async (page, app, id, check) => {
+  ["rollo-loop-settings", async (page, app, id, check) => {
     for (const [route, wait] of [["#/settings/providers", "#pv-order"], ["#/settings/agents", "#ag-preview"], ["#/settings/quality", "#qg-checks"], ["#/settings/general", "#st-loop-run"]]) {
       await page.goto(app + route, { waitUntil: "domcontentloaded" });
       await page.waitForSelector(wait, { timeout: 10000 }).catch(() => {});

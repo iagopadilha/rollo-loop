@@ -15,8 +15,8 @@ html[data-desktop] .sh-header :is(input,textarea,select){-webkit-user-select:tex
 html[data-desktop] .sh-titlebar{flex:none;height:var(--head-h);box-sizing:border-box;margin:-16px -12px -6px;padding:0 12px 0 20px;display:flex;align-items:center;gap:14px;}
 
 /* ---------- traffic lights ---------- */
-.tl-group{display:inline-flex;align-items:center;gap:8px;flex:none;}
-.tl{width:12px;height:12px;padding:0;margin:0;border:0;border-radius:50%;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2);display:inline-flex;align-items:center;justify-content:center;color:rgba(0,0,0,.6);cursor:default;}
+.tl-group{display:inline-flex;align-items:center;gap:9px;flex:none;}
+.tl{width:15px;height:15px;padding:0;margin:0;border:0;border-radius:50%;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.22);display:inline-flex;align-items:center;justify-content:center;color:rgba(0,0,0,.65);cursor:default;}
 .tl svg{display:block;opacity:0;transition:opacity .12s ease;}
 .tl-group:hover .tl svg,.tl:focus-visible svg{opacity:1;}
 .tl-close{background:#FF5F57;} .tl-min{background:#FEBC2E;} .tl-zoom{background:#28C840;}
@@ -25,6 +25,10 @@ html[data-desktop] .sh-titlebar{flex:none;height:var(--head-h);box-sizing:border
 html[data-window-inactive] .tl-group:not(:hover) .tl{background:#DCDCDC;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12);}
 html[data-theme="dark"][data-window-inactive] .tl-group:not(:hover) .tl{background:#4A4A4D;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.08);}
 @media (prefers-reduced-motion:reduce){.tl svg{transition:none;}}
+.tl-in-end{display:none;}
+html[data-desktop][data-controls="right"] .tl-in-side,
+html[data-desktop][data-controls="right"] .tl-in-head{display:none!important;}
+html[data-desktop][data-controls="right"] .tl-in-end{display:inline-flex;flex-direction:row-reverse;margin-left:8px;padding-left:10px;border-left:1px solid var(--line);}
 
 /* ---------- sidebar toggle ---------- */
 .tl-toggle{width:28px;height:28px;padding:0;border:0;border-radius:7px;background:none;color:var(--fg2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;}

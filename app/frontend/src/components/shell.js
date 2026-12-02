@@ -71,7 +71,7 @@ export function Icon({ name, size = 16 }) {
   return html`<svg class="sh-icon" width=${size} height=${size} viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${parts}</svg>`;
 }
 
-/** The Rolo Loop mark (Rolo, the mouse in the wheel) on its dark tile. */
+/** The Rollo Loop mark (Rolo, the mouse in the wheel) on its dark tile. */
 function Logo({ size = 32, running = false }) {
   return html`<span class="sh-logo" style=${{ width: size + 'px', height: size + 'px', flexBasis: size + 'px' }}><${RoloMark} size=${size} running=${running} /></span>`;
 }
@@ -132,8 +132,8 @@ export function Sidebar({ page, project, account, activity, commands }) {
     <div class=${'sh-scrim' + (state.drawer ? ' is-on' : '')} onClick=${closeDrawer} aria-hidden="true"></div>
     <aside class=${'sh-side' + (state.drawer ? ' is-open' : '')} id="shell-sidebar" aria-label="Sidebar">
       ${isDesktop() ? html`<div class="sh-titlebar" data-drag><${TrafficLights} where="side" /><${SidebarToggle} where="side" /></div>` : null}
-      <a class="sh-brand" href="/" title="Projects" aria-label="Rolo Loop: back to the projects">
-        <${Logo} /><span class="sh-brand-text"><span class="sh-brand-name">Rolo Loop</span><span class="sh-brand-sub">Spec-driven loops for AI coding agents</span></span></a>
+      <a class="sh-brand" href="/" title="Projects" aria-label="Rollo Loop: back to the projects">
+        <${Logo} /><span class="sh-brand-text"><span class="sh-brand-name">Rollo Loop</span><span class="sh-brand-sub">Spec-driven loops for AI coding agents</span></span></a>
       <button type="button" class="sh-search" id="btn-search" onClick=${openSwitcher} aria-keyshortcuts="Control+K Meta+K" title=${'Search projects and pages (' + SHORTCUT + ')'}>
         <${Icon} name="search" size=${14} /><span class="sh-label sh-grow">Search</span><kbd class="sh-kbd sh-label">${SHORTCUT}</kbd></button>
       <nav class="sh-nav" aria-label="Workspace">
@@ -237,7 +237,7 @@ function useCompact() {
 const MENU_ITEMS = 'button:not(:disabled):not([hidden]):not([data-theme-choice]), a[href]';
 /** Overflow "⋯" menu of the compact header. The children are the real controls (same ids and handlers); the menu stays mounted
     (hidden while closed) so dialogs that remember their opener and lookups by id keep working. The theme row (compact only) closes the list. */
-export function OverflowMenu({ children, label = 'More actions', alert = false, theme = true }) {
+export function OverflowMenu({ children, label = 'More actions', alert = false, theme = false }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef(null), trigger = useRef(null), menu = useRef(null), pending = useRef(null);
   const items = () => [...(menu.current ? menu.current.querySelectorAll(MENU_ITEMS) : [])];
@@ -296,7 +296,7 @@ export function ShellHeader({ id = 'header', cls = '', crumbs, mid, end }) {
       return html`<${Fragment} key=${i}>${i ? html`<span class="sh-crumb-sep" aria-hidden="true">/</span>` : null}${node}<//>`;
     })}</nav>
     ${midNode}
-    <div class="sh-end">${endNode}${compact ? null : html`<${ThemeToggle} />`}</div>
+    <div class="sh-end">${endNode}${desktop ? html`<${TrafficLights} where="end" />` : null}</div>
   </header>`;
 }
 
@@ -318,7 +318,7 @@ export function useSplash(ready) {
 export function Splash({ text }) {
   return html`<div class="sh-splash" id="splash" role="status" aria-live="polite">
     <${Logo} size=${120} running=${true} />
-    <div class="sh-splash-titles"><span class="sh-splash-title">Rolo Loop</span><span class="sh-splash-sub">Spec-driven loops for AI coding agents</span></div>
+    <div class="sh-splash-titles"><span class="sh-splash-title">Rollo Loop</span><span class="sh-splash-sub">Spec-driven loops for AI coding agents</span></div>
     <div class="sh-splash-bar" aria-hidden="true"><div></div></div>
     <span class="sh-splash-text">${text}</span></div>`;
 }

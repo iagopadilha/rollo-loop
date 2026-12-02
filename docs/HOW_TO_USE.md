@@ -1,27 +1,27 @@
-# How to use rolo-loop
+# How to use rollo-loop
 
-rolo-loop turns a goal into a roadmap, and an approved roadmap into an unattended loop that specs, implements and verifies each feature in an isolated git worktree. You steer from a local web panel. Everything runs on your machine, with the AI providers you set in Settings > AI providers, in priority order: your subscription through the `claude` CLI, a pay-per-use API key, a gateway or a compatible CLI. When the first one reaches its usage limit, the next one takes the turn.
+rollo-loop turns a goal into a roadmap, and an approved roadmap into an unattended loop that specs, implements and verifies each feature in an isolated git worktree. You steer from a local web panel. Everything runs on your machine, with the AI providers you set in Settings > AI providers, in priority order: your subscription through the `claude` CLI, a pay-per-use API key, a gateway or a compatible CLI. When the first one reaches its usage limit, the next one takes the turn.
 
 ## Install
 
 1. Windows 10 or 11, `git`, and the `claude` CLI signed in.
-2. In Claude Code: `/plugin marketplace add iagopadilha/craft-dev-toolkit`, `/plugin install craft-dev-toolkit@craft-dev-toolkit`, then the same for `rolo-loop`.
+2. In Claude Code: `/plugin marketplace add iagopadilha/craft-dev-toolkit`, `/plugin install craft-dev-toolkit@craft-dev-toolkit`, then the same for `rollo-loop`.
 3. Put `harness.exe` on your PATH (the release archive has it in the plugin's `bin/` folder next to `guard.exe`).
 4. Run `harness install` once. It writes `~/.loop-harness/config.json` so the orchestrator skill finds the app and the skill folder.
 5. Run `harness doctor`. It lists what is missing: the skill, the guard, `claude`, the kit, the notification channels.
 
 ## Migrating the installed plugin
 
-The plugin id changed from `claude-maestro` to `rolo-loop` (the GitHub repository is `rolo-loop`). An install made under the old id keeps working: `harness` still finds it. To move to the new id, run in Claude Code:
+The plugin id changed from `claude-maestro` to `rollo-loop` (the GitHub repository is `rollo-loop`). An install made under the old id keeps working: `harness` still finds it. To move to the new id, run in Claude Code:
 
 ```
 /plugin uninstall claude-maestro@claude-maestro
 /plugin marketplace remove claude-maestro
-/plugin marketplace add iagopadilha/rolo-loop
-/plugin install rolo-loop@rolo-loop
+/plugin marketplace add iagopadilha/rollo-loop
+/plugin install rollo-loop@rollo-loop
 ```
 
-Then, in a terminal, run `harness install` and `harness doctor`. Agents are now addressed as `rolo-loop:executor` and so on.
+Then, in a terminal, run `harness install` and `harness doctor`. Agents are now addressed as `rollo-loop:executor` and so on.
 
 ## First project
 

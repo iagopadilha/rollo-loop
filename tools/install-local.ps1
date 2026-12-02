@@ -11,7 +11,7 @@ try {
 } finally { Pop-Location }
 
 $targets = @(Join-Path $repo 'plugin\bin')
-$cache = Join-Path $env:USERPROFILE '.claude\plugins\cache\rolo-loop\rolo-loop'
+$cache = Join-Path $env:USERPROFILE '.claude\plugins\cache\rollo-loop\rollo-loop'
 if (Test-Path $cache) {
     $targets += Get-ChildItem $cache -Directory | ForEach-Object { Join-Path $_.FullName 'bin' }
 }

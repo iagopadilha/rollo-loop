@@ -10,11 +10,12 @@ import { toast } from '../components/toast.js';
 import { openDialog } from '../components/dialog.js';
 import { pickFolderNativeFirst } from '../components/folder_browser.js';
 import { Conformance, conformanceDefault } from '../components/conformance.js';
-import { openWhy, WhyButton } from '../components/why_panel.js';
+import { openWhy, openWhyOnFirstVisit, WhyButton } from '../components/why_panel.js';
 import { currentRoute, onRoute, navigate } from './panel/router.js';
 import { SettingsPage } from './settings_page.js';
 import { checksOf, failText, maskIn, sendTestNotification } from './settings_system.js';
 import { maybeStartTour } from '../components/tour.js';
+import { isDesktop } from '../util/desktop.js';
 import { Sidebar, ShellHeader, OverflowMenu, Splash, useSplash, Icon, dotKind, setShellProjects, StatusDot } from '../components/shell.js';
 
 /** Status words of a project that has no loop (progress_summary.mode) and of a loop (progress_summary.loop_status). */
@@ -361,18 +362,32 @@ async function shutDown() {
     await appApi.post('shutdown', {}, 15000);
     if (hubPolling) hubPolling.stop();
     hb.closed = true; draw();
-    document.title = 'app shut down · Rolo Loop';
+    document.title = 'app shut down · Rollo Loop';
   } catch (e) { toast('Could not shut down: ' + e.message, 'err'); hb.confirmShutdown = false; hb.shuttingDown = false; draw(); focusId('shut-open'); }
 }
 
-/** The Claude account of the main command (diagnostics), for the sidebar chip: e-mail or the command name, and the sign-in when known. */
+/** Active CLI/provider & account for the sidebar chip (auto-detected or configured). Clicking opens Settings > AI providers. */
 function hubAccount() {
+  const active = hb.info && hb.info.active_provider;
   const main = list(hb.info && hb.info.claude_commands).find((c) => c.role === 'main' && c.found) || list(hb.info && hb.info.claude_commands).find((c) => c.found);
-  if (!main) return null;
-  const auth = main.auth || {};
-  const base = String(main.name || '').split(/[\\/]/).pop().replace(/\.(cmd|bat|exe|py)$/i, '');
-  const method = auth.method && auth.method !== '?' ? auth.method : '';
-  return { name: auth.email || base, sub: [auth.plan, method].filter(Boolean).join(' · ') || 'Claude command' };
+  const cliLabel = (active && active.cli_label) || (main ? 'Claude Code' : '');
+  const autoTag = active && active.auto_detected ? 'auto' : '';
+  const openProviders = () => navigate('/settings/providers');
+  if (active && active.kind && active.kind !== 'claude-subscription' && active.kind !== 'claude-oauth-token') {
+    const sub = [active.cli_label, autoTag, active.found ? active.command : 'not found'].filter(Boolean).join(' · ');
+    return { name: active.name || active.cli_label, sub, onClick: openProviders };
+  }
+  if (main) {
+    const auth = main.auth || {};
+    const base = String(main.name || '').split(/[\\/]/).pop().replace(/\.(cmd|bat|exe|py)$/i, '');
+    const method = auth.method && auth.method !== '?' ? auth.method : '';
+    const sub = [cliLabel, auth.plan, method, autoTag].filter(Boolean).join(' · ');
+    return { name: auth.email || base, sub: sub || 'Claude Code', onClick: openProviders };
+  }
+  if (active && active.name) {
+    return { name: active.name, sub: [cliLabel, autoTag].filter(Boolean).join(' · '), onClick: openProviders };
+  }
+  return null;
 }
 
 /** The whole hub page (#hub). The offline banner is driven by showDisconnectedBanner(); its props never change, so Preact leaves it alone. */
@@ -390,23 +405,23 @@ export function Hub() {
       <${ShellHeader} cls="hub-header" crumbs=${currentRoute().name === 'settings' ? [{ label: 'Projects', href: '#/loop' }, { label: 'Settings' }] : [{ label: 'Projects' }]}
         end=${(compact) => compact
           ? html`<div class="header-actions" id="hub-actions"><button type="button" class="btn btn-primary" id="hub-open" onClick=${openFolder}>Open folder</button>
-              ${hb.confirmShutdown ? html`<div id="hub-shutdown"><${Shutdown} /></div>` : null}</div>
+              ${!isDesktop() && hb.confirmShutdown ? html`<div id="hub-shutdown"><${Shutdown} /></div>` : null}</div>
             <${OverflowMenu}>
               <button type="button" class="btn" id="hub-create" onClick=${createDialog}>New project</button>
-              ${hb.confirmShutdown ? null : html`<div id="hub-shutdown"><${Shutdown} /></div>`}
-              <button type="button" class="btn btn-ghost" id="btn-help" onClick=${openWhy}>Why Rolo Loop?</button>
+              ${isDesktop() || hb.confirmShutdown ? null : html`<div id="hub-shutdown"><${Shutdown} /></div>`}
+              <button type="button" class="btn btn-ghost" id="btn-help" onClick=${openWhy}>Why Rollo Loop?</button>
             <//>`
           : html`<div class="header-actions" id="hub-actions">
             <button type="button" class="btn" id="hub-create" onClick=${createDialog}>New project</button>
             <button type="button" class="btn btn-primary" id="hub-open" onClick=${openFolder}>Open folder</button>
-            <div id="hub-shutdown"><${Shutdown} /></div>
+            ${isDesktop() ? null : html`<div id="hub-shutdown"><${Shutdown} /></div>`}
           </div><div class="header-actions"><${WhyButton} /></div>`} />
 
       ${currentRoute().name === 'settings' ? html`<${SettingsPage} />` : html`<main class="hub-main" id="hub-main">
         <div class="hub-inner">
           <section class="hub-start" aria-labelledby="hub-title">
             <h1 id="hub-title" class="hub-h1">Projects</h1>
-            <p class="hub-lead">Open a folder (new, existing, or a loop stopped midway). Rolo Loop runs the spec-driven loop of the <span class="mono">/orchestrator</span> skill and keeps every step in files you can read.</p>
+            <p class="hub-lead">Open a folder (new, existing, or a loop stopped midway). Rollo Loop runs the spec-driven loop of the <span class="mono">/orchestrator</span> skill and keeps every step in files you can read.</p>
             <div id="hub-opening" class="hub-opening" hidden=${!hb.opening}><${Opening} v=${hb.opening} /></div>
           </section>
           <${ProjectTable} />
@@ -429,8 +444,8 @@ export function startHub(root) {
   hubRoot = root;
   root.replaceChildren();
   onRoute(() => draw());
-  document.title = 'projects · Rolo Loop';
-  maybeStartTour(); // first run: the guided tour (it waits for the splash)
+  document.title = 'projects · Rollo Loop';
+  openWhyOnFirstVisit(); // first run: Maestri-style onboarding walkthrough
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (document.querySelector('.sh-sw') || document.querySelector('dialog[open]')) return; // the switcher and the dialogs own Esc
@@ -451,5 +466,5 @@ export function startHub(root) {
   });
   hubPolling.now(0);
   loadInfo();
-  // the first-run guide is the tour (maybeStartTour); "Why Rolo Loop?" stays one click away (the ? button)
+  // the first-run guide is the tour (maybeStartTour); "Why Rollo Loop?" stays one click away (the ? button)
 }

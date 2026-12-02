@@ -9,13 +9,16 @@ import { ClaudeTotals, ClaudeUsageWindows, METHOD_WORDS, methodCodeOf, methodSen
 
 const infoOf = () => (ctx.state && ctx.state.meta && ctx.state.meta.claude_account_info) || {};
 
-/** The Claude account of the running loop, in plain words for the sidebar chip; null before there is one. */
+/** The active CLI/account of the running loop, in plain words for the sidebar chip; null before there is one. */
 export function accountChip() {
   const info = infoOf();
   const name = info.email || info.command || '';
   if (!name) return null;
+  const cmd = String(info.command || '').toLowerCase();
+  const cli = cmd.includes('gemini') ? 'Gemini CLI' : cmd.includes('agy') ? 'Antigravity CLI' : 'Claude Code';
   const words = METHOD_WORDS[methodCodeOf(info)] || '';
-  return { name, sub: words ? words.charAt(0).toUpperCase() + words.slice(1) : '', onClick: openAccountDialog };
+  const sub = [cli, words ? words.charAt(0).toUpperCase() + words.slice(1) : ''].filter(Boolean).join(' · ');
+  return { name, sub, onClick: openAccountDialog };
 }
 
 /** "claude · dev@example.com · subscription, browser login (Acme, team)": every known field, one per line. */

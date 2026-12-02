@@ -5,8 +5,10 @@
    capability grants (crates/desktop/capabilities/panel.json): minimize, toggle maximize, close, start dragging. */
 
 const SIDEBAR_KEY = 'maestro.sidebar';
+const CONTROLS_SIDE_KEY = 'maestro.window_controls_side';
 const INTERACTIVE = 'button, a[href], input, select, textarea, label, summary, [role="button"], [role="menu"], [contenteditable], [data-no-drag]';
 const subscribers = new Set();
+const controlsSubscribers = new Set();
 
 function currentWindow() {
   const api = window.__TAURI__ && window.__TAURI__.window;
@@ -34,6 +36,18 @@ export function toggleSidebar() {
 }
 export function onSidebarChange(fn) { subscribers.add(fn); return () => subscribers.delete(fn); }
 
+/** 'left' (default) | 'right': which side of the window the close/minimize/maximize buttons sit on. */
+export function getWindowControlsSide() {
+  try { return localStorage.getItem(CONTROLS_SIDE_KEY) === 'right' ? 'right' : 'left'; } catch (_) { return 'left'; }
+}
+export function setWindowControlsSide(side) {
+  const next = side === 'right' ? 'right' : 'left';
+  document.documentElement.setAttribute('data-controls', next);
+  try { localStorage.setItem(CONTROLS_SIDE_KEY, next); } catch (_) { /* private mode */ }
+  for (const fn of [...controlsSubscribers]) fn(next);
+}
+export function onWindowControlsSideChange(fn) { controlsSubscribers.add(fn); return () => controlsSubscribers.delete(fn); }
+
 function onPointerDown(e) {
   if (e.button !== 0 || !e.target.closest || !e.target.closest('[data-drag]') || e.target.closest(INTERACTIVE)) return;
   const w = currentWindow();
@@ -49,6 +63,7 @@ export function initDesktop() {
   const root = document.documentElement;
   root.setAttribute('data-desktop', '');
   root.setAttribute('data-side', readSidebar());
+  root.setAttribute('data-controls', getWindowControlsSide());
   const active = (on) => { if (on) root.removeAttribute('data-window-inactive'); else root.setAttribute('data-window-inactive', ''); };
   window.addEventListener('focus', () => active(true));
   window.addEventListener('blur', () => active(false));

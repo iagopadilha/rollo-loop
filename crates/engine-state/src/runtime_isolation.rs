@@ -13,7 +13,7 @@
 //! roadmapmap, subprojects, systemmap, spec, executor, verifier; `auto` = orchestrator (the inline hook `--profile auto` of the loop turns
 //! and of app jobs with no `hook_profile`; the guard resolves it to the agent's profile or, for the main session, to `orchestrator`).
 //!
-//! Skill sources, first folder with a SKILL.md wins: `<LOOP_CLAUDE_HOME>/skills/<name>`, the dev toolkit (`craft-dev-toolkit`, or `claude-craft-kit` for older installs), the Rolo Loop
+//! Skill sources, first folder with a SKILL.md wins: `<LOOP_CLAUDE_HOME>/skills/<name>`, the dev toolkit (`craft-dev-toolkit`, or `claude-craft-kit` for older installs), the Rollo Loop
 //! plugin's `skills/`, then every other installed plugin cache (for the skills the projects bind to their standards slots). The skills bound
 //! in the `## Standards` section of the project's `CLAUDE.md` files join the allowlist of every profile that already has a dev skill, plus
 //! the verifier.
@@ -34,6 +34,7 @@ use std::time::{Duration, Instant, UNIX_EPOCH};
 
 pub const CONFIG_KEY: &str = "loop_isolation";
 pub const EXTRA_SKILLS_KEY: &str = "loop_extra_skills";
+pub const PROFILE_SKILLS_KEY: &str = "loop_profile_skills";
 pub const CAVEMAN_KEY: &str = "loop_caveman";
 pub const CAVEMAN_MARKER: &str = "caveman";
 pub const SESSION_START_EVENT: &str = "SessionStart";
@@ -42,6 +43,25 @@ pub const BUNDLE_DIR_NAME: &str = "bundle";
 pub const SIGNATURE_FILE_NAME: &str = ".signature.json";
 pub const ALLOWLIST_FILE_NAME: &str = "skills-allowlist.json";
 const MEMO_SECONDS: u64 = 30;
+
+/// User-configurable pipeline stages in Settings > Skills and MCP (`loop_profile_skills`).
+pub const CONFIGURABLE_PROFILES: [(&str, &str, &str); 5] = [
+    ("orchestrator", "Orchestrator", "Drives the loop, dispatches subagents and manages state."),
+    ("planning", "Planning", "Maps the codebase, subprojects, system map and roadmap."),
+    ("spec", "Spec writer", "Writes feature requirements, design and tasks."),
+    ("executor", "Executor", "Implements features inside their declared paths."),
+    ("verifier", "Verifier", "Runs verification, flow checks and E2E validation."),
+];
+const PLANNING_PROFILES: [&str; 4] = ["planning", "roadmapmap", "subprojects", "systemmap"];
+
+/// Default skills for a single profile name.
+pub fn default_skills_for(profile: &str) -> Vec<String> {
+    DEFAULT_ALLOWLIST
+        .iter()
+        .find(|(p, _)| *p == profile)
+        .map(|(_, skills)| skills.iter().map(|s| s.to_string()).collect())
+        .unwrap_or_default()
+}
 
 const PLANNING_SKILLS: [&str; 5] = ["orchestrator", "tlc-spec-driven", "repo-catalog", "backend-dev", "frontend-dev"];
 /// The kit renamed two skills it replaced with its own text: `ui-trace-analysis` (was playwright-trace) and `ui-component-tests` (was
@@ -155,11 +175,26 @@ fn push_unique(list: &mut Vec<String>, names: impl IntoIterator<Item = String>) 
     }
 }
 
-/// `{profile: [skill, ...]}`: the defaults, plus the SUBPROJECTS.json skills for spec and executor, plus the skills bound to the Standards
-/// slots of the project (root and subprojects) for every profile that has a dev skill and the verifier, plus `loop_extra_skills` of
-/// config.json for every profile. `auto` mirrors `orchestrator`.
+/// `{profile: [skill, ...]}`: the defaults (or per-stage overrides from `loop_profile_skills` in config.json), plus the SUBPROJECTS.json
+/// skills for spec and executor, plus the skills bound to the Standards slots of the project (root and subprojects) for every profile that
+/// has a dev skill and the verifier, plus `loop_extra_skills` of config.json for every profile. `auto` mirrors `orchestrator`.
 pub fn skills_allowlist(project_root: Option<&str>, config: &Map<String, Value>) -> Allowlist {
-    let mut allowlist: Allowlist = DEFAULT_ALLOWLIST.iter().map(|(p, s)| (p.to_string(), s.iter().map(|x| x.to_string()).collect())).collect();
+    let custom_profiles = config.get(PROFILE_SKILLS_KEY).and_then(Value::as_object);
+    let mut allowlist: Allowlist = DEFAULT_ALLOWLIST
+        .iter()
+        .map(|(p, s)| {
+            let lookup = if PLANNING_PROFILES.contains(p) { "planning" } else { *p };
+            let skills: Vec<String> = match custom_profiles.and_then(|m| m.get(lookup)).and_then(Value::as_array) {
+                Some(items) => {
+                    let mut clean = Vec::new();
+                    push_unique(&mut clean, items.iter().filter_map(Value::as_str).map(|x| x.trim().to_string()).filter(|x| !x.is_empty()));
+                    clean
+                }
+                None => s.iter().map(|x| x.to_string()).collect(),
+            };
+            (p.to_string(), skills)
+        })
+        .collect();
     let root = project_root.unwrap_or("");
     let project_skills = project_skill_names(root);
     let slot_skills = slot_skill_names(root);
@@ -256,7 +291,25 @@ pub fn installed_plugin_skill_dirs(env: &Env) -> Vec<PathBuf> {
         }
     }
     newest.sort_by(|a, b| b.1.cmp(&a.1));
-    newest.into_iter().map(|(_, _, s)| s).collect()
+    let mut out: Vec<PathBuf> = newest.into_iter().map(|(_, _, s)| s).collect();
+    // Also discover skills installed for Gemini CLI / Antigravity / generic agents when not sandboxed by LOOP_CLAUDE_HOME.
+    if env.get("LOOP_CLAUDE_HOME").filter(|v| !v.is_empty()).is_none() {
+        let home = env.home_dir();
+        for extra in [home.join(".gemini").join("config").join("skills"), home.join(".gemini").join("skills"), home.join(".agents").join("skills")] {
+            if extra.is_dir() && !out.contains(&extra) {
+                out.push(extra);
+            }
+        }
+        let gemini_plugins = home.join(".gemini").join("config").join("plugins");
+        for plugin in dirs(&gemini_plugins) {
+            for candidate in [plugin.join("skills"), plugin.join("plugin").join("skills")] {
+                if candidate.is_dir() && !out.contains(&candidate) {
+                    out.push(candidate);
+                }
+            }
+        }
+    }
+    out
 }
 
 /// `({name: source folder}, [missing names])`: `<user skills>/<name>`, then `<toolkit>/skills/<name>`, then `<plugin>/skills/<name>`, then each
