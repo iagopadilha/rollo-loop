@@ -278,45 +278,76 @@ function UncommittedBlock({ u }) {
 }
 // RDY-01..03: grouped items {kind, repo, files, text, fix}; when present they replace the text list (old payloads keep the fallback).
 const readyItems = (r) => list(r.items).filter((x) => x && typeof x === 'object' && (x.text || x.repo || list(x.files).length));
-function ReadyItem({ it }) {
-  const files = list(it.files).map(String);
-  const isProblem = it.level ? it.level === 'problem' : /problem|error|block|missing-roadmap/i.test(String(it.kind || ''));
-  const shown = files.slice(0, 10);
-  return html`<div class=${isProblem ? 'plan-ready-p' : 'plan-ready-w'} data-repo=${it.repo || ''}>
-    <b>${isProblem ? 'PROBLEM' : 'WARNING'}</b> ${it.repo ? html`<span class="mono">${it.repo}</span>: ` : null}${it.text ? String(it.text) : ''}
-    ${shown.length ? html`<div class="mono plan-ready-files">${shown.join(', ') + (files.length > 10 ? ` +${files.length - 10} more` : '')}</div>` : null}
-    ${it.fix ? html`<div class="muted">${String(it.fix)}</div>` : null}
+function ReadyCard({ isProblem, repo, text, files, fix }) {
+  const cleanFiles = list(files).map(String).filter(Boolean);
+  // Avoid repeating the file list if the backend already appended it after a colon in `text`.
+  let summary = String(text || '').trim();
+  if (cleanFiles.length && summary.includes(cleanFiles[0])) {
+    const idx = summary.indexOf(cleanFiles[0]);
+    if (idx > 0) summary = summary.slice(0, idx).replace(/[:,\s]+$/, '');
+  }
+  return html`<div class=${'rdy-card ' + (isProblem ? 'is-err' : 'is-warn')} data-repo=${repo || ''}>
+    <div class="rdy-card-head">
+      <span class=${'rdy-badge ' + (isProblem ? 'is-err' : 'is-warn')}>${isProblem ? 'Problem' : 'Warning'}</span>
+      ${repo ? html`<span class="rdy-repo mono">${repo}</span>` : null}
+      <span class="rdy-text">${summary}</span>
+    </div>
+    ${cleanFiles.length ? html`<details class="rdy-files"><summary>${cleanFiles.length} file${cleanFiles.length === 1 ? '' : 's'}</summary>
+      <ul class="rdy-file-list mono">${cleanFiles.slice(0, 20).map((f, i) => html`<li key=${i}>${f}</li>`)}${cleanFiles.length > 20 ? html`<li>+${cleanFiles.length - 20} more</li>` : null}</ul>
+    </details>` : null}
+    ${fix ? html`<div class="rdy-fix">${String(fix)}</div>` : null}
   </div>`;
 }
+
 function ReadyBody() {
   const r = rdy.data;
   if (!r) return null;
-  const items = readyItems(r);
-  if (items.length) {
-    const when = r.at ? fmtHour(r.at) : '';
-    const running = r.state === 'running' || rdy.running;
-    const seen = new Set(items.map((x) => String(x.text || '')));
-    return html`<div class="plan-ready" id="plan-ready-body">
-      ${r.state === 'stale' ? html`<div class="plan-ready-w">The plan changed since the last check${when ? ' (ran at ' + when + ')' : ''}.</div>` : null}
-      ${r.state === 'running' ? html`<div class="plan-ready-w">Checking whether the loop can run…</div>` : null}
-      ${r.state === 'error' ? html`<div class="plan-ready-p">${'readiness check did not run: ' + (r.error || 'unknown error')}</div>` : null}
-      ${items.map((it, i) => html`<${ReadyItem} key=${'i' + i} it=${it} />`)}
-      ${list(r.problems).filter((x) => !seen.has(String(x))).map((x, i) => html`<div class="plan-ready-p" key=${'p' + i}><b>PROBLEM</b> ${String(x)}</div>`)}
-      ${warningTexts(r).filter((x) => !seen.has(x)).map((x, i) => html`<div class="plan-ready-w" key=${'w' + i}><b>WARNING</b> ${x}</div>`)}
-      <button type="button" class="btn btn-sm" id="plan-ready-run" disabled=${running || busyNow()} onClick=${runReadiness}>${running ? 'Checking…' : 'Run again'}</button>
-    </div>`;
-  }
   const when = r.at ? fmtHour(r.at) : '';
   const running = r.state === 'running' || rdy.running;
-  return html`<div class="plan-ready" id="plan-ready-body">
-    ${r.state === 'ready' ? html`<div class="plan-ready-ok"><b>READY</b>${when ? ' · ran at ' + when : ''}</div>` : null}
-    ${r.state === 'stale' ? html`<div class="plan-ready-w">The plan changed since the last check${when ? ' (ran at ' + when + ')' : ''}.</div>` : null}
-    ${r.state === 'running' ? html`<div class="plan-ready-w">Checking whether the loop can run…</div>` : null}
-    ${r.state === 'error' ? html`<div class="plan-ready-p">${'readiness check did not run: ' + (r.error || 'unknown error')}</div>` : null}
-    ${list(r.problems).map((x, i) => html`<div class="plan-ready-p" key=${'p' + i}><b>PROBLEM</b> ${String(x)}</div>`)}
-    ${uncommittedBlocks(r).map((u, i) => html`<${UncommittedBlock} key=${'u' + i} u=${u} />`)}
-    ${warningTexts(r).map((x, i) => html`<div class="plan-ready-w" key=${'w' + i}><b>WARNING</b> ${x}</div>`)}
-    <button type="button" class="btn btn-sm" id="plan-ready-run" disabled=${running || busyNow()} onClick=${runReadiness}>${running ? 'Checking…' : 'Run again'}</button>
+  const rawItems = readyItems(r);
+  const seen = new Set(rawItems.map((x) => String(x.text || '')));
+  const problems = [];
+  const warnings = [];
+  if (r.state === 'error') problems.push({ text: 'Readiness check did not run: ' + (r.error || 'unknown error') });
+  for (const it of rawItems) {
+    const isProblem = it.level ? it.level === 'problem' : /problem|error|block|missing-roadmap/i.test(String(it.kind || ''));
+    const entry = { repo: it.repo, text: it.text, files: it.files, fix: it.fix };
+    if (isProblem) problems.push(entry); else warnings.push(entry);
+  }
+  for (const x of list(r.problems)) {
+    const t = String(x);
+    if (!seen.has(t)) problems.push({ text: t });
+  }
+  if (!rawItems.length) {
+    for (const u of uncommittedBlocks(r)) {
+      const setup = list(u.setup_files), other = list(u.other_changes);
+      if (setup.length) warnings.push({ repo: u.repo, text: `${setup.length} uncommitted setup file(s) will be carried into the worktree`, files: setup });
+      if (other.length) warnings.push({ repo: u.repo, text: `${other.length} uncommitted file(s) will NOT be carried`, files: other, fix: 'Commit these files first if the loop needs them.' });
+    }
+  }
+  const seenWarn = new Set(warnings.map((w) => String(w.text || '').toLowerCase()));
+  for (const x of warningTexts(r)) {
+    if (!seen.has(x) && !seenWarn.has(x.toLowerCase())) {
+      seenWarn.add(x.toLowerCase());
+      warnings.push({ text: x });
+    }
+  }
+  return html`<div class="plan-ready rdy-wrap" id="plan-ready-body">
+    <div class="rdy-bar">
+      <div class="rdy-pills">
+        ${r.state === 'ready' && !problems.length ? html`<span class="rdy-pill is-ok">Ready</span>` : null}
+        ${r.state === 'running' ? html`<span class="rdy-pill is-info">Checking…</span>` : null}
+        ${problems.length ? html`<span class="rdy-pill is-err">${problems.length} problem${problems.length === 1 ? '' : 's'}</span>` : null}
+        ${warnings.length ? html`<span class="rdy-pill is-warn">${warnings.length} warning${warnings.length === 1 ? '' : 's'}</span>` : null}
+        ${r.state === 'stale' ? html`<span class="rdy-meta">Plan changed${when ? ' · last run ' + when : ''}</span>` : when ? html`<span class="rdy-meta">Ran at ${when}</span>` : null}
+      </div>
+      <button type="button" class="btn btn-sm" id="plan-ready-run" disabled=${running || busyNow()} onClick=${runReadiness}>${running ? 'Checking…' : 'Run again'}</button>
+    </div>
+    ${problems.length ? html`<div class="rdy-list">${problems.map((p, i) => html`<${ReadyCard} key=${'p' + i} isProblem=${true} ...${p} />`)}</div>` : null}
+    ${warnings.length ? html`<details class="rdy-group" open=${!problems.length && warnings.length <= 2}>
+      <summary>${warnings.length} warning${warnings.length === 1 ? '' : 's'} (non-blocking)</summary>
+      <div class="rdy-list">${warnings.map((w, i) => html`<${ReadyCard} key=${'w' + i} isProblem=${false} ...${w} />`)}</div>
+    </details>` : null}
   </div>`;
 }
 

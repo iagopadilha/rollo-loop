@@ -108,3 +108,32 @@
 .plan-list::-webkit-scrollbar,.plan-docs::-webkit-scrollbar,.bd-chat-list::-webkit-scrollbar,.sk-list::-webkit-scrollbar,.st-content::-webkit-scrollbar{width:7px;height:7px;}
 .plan-list::-webkit-scrollbar-thumb,.plan-docs::-webkit-scrollbar-thumb,.bd-chat-list::-webkit-scrollbar-thumb,.sk-list::-webkit-scrollbar-thumb,.st-content::-webkit-scrollbar-thumb{background:var(--line4);border-radius:999px;}
 .plan-list::-webkit-scrollbar-track,.plan-docs::-webkit-scrollbar-track,.bd-chat-list::-webkit-scrollbar-track,.sk-list::-webkit-scrollbar-track,.st-content::-webkit-scrollbar-track{background:transparent;}
+
+/* ---------- Compact readiness / validation cards ---------- */
+.rdy-wrap{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:8px;}
+.rdy-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.rdy-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.rdy-pill{font:600 11px var(--sans);padding:2px 8px;border-radius:999px;background:var(--fill2);color:var(--fg2);}
+.rdy-pill.is-ok{background:rgba(40,200,64,.14);color:var(--ok);}
+.rdy-pill.is-err{background:rgba(255,95,87,.16);color:var(--danger);}
+.rdy-pill.is-warn{background:rgba(245,158,11,.15);color:#f59e0b;}
+.rdy-pill.is-info{background:var(--accent-soft);color:var(--accent);}
+.rdy-meta{font-size:11.5px;color:var(--fg2);}
+.rdy-list{display:flex;flex-direction:column;gap:6px;margin-top:4px;}
+.rdy-card{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--fill);display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.45;color:var(--fg);}
+.rdy-card.is-err{border-color:rgba(255,95,87,.35);background:rgba(255,95,87,.06);}
+.rdy-card.is-warn{border-color:rgba(245,158,11,.25);background:rgba(245,158,11,.05);}
+.rdy-card-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;}
+.rdy-badge{font:600 10px var(--mono);text-transform:uppercase;padding:1px 6px;border-radius:6px;flex:none;}
+.rdy-badge.is-err{background:rgba(255,95,87,.18);color:var(--danger);}
+.rdy-badge.is-warn{background:rgba(245,158,11,.18);color:#f59e0b;}
+.rdy-repo{font-size:11px;padding:1px 5px;border-radius:5px;background:var(--fill2);color:var(--fg2);}
+.rdy-text{color:var(--fg);overflow-wrap:anywhere;}
+.rdy-fix{font-size:11.5px;color:var(--fg2);}
+.rdy-files{margin-top:2px;font-size:11.5px;color:var(--fg2);}
+.rdy-files summary{cursor:pointer;user-select:none;color:var(--fg2);}
+.rdy-files summary:hover{color:var(--fg);}
+.rdy-file-list{margin:4px 0 0;padding-left:16px;font-size:11px;color:var(--fg2);max-height:140px;overflow:auto;}
+.rdy-group{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);}
+.rdy-group>summary{cursor:pointer;font-size:12px;font-weight:500;color:var(--fg2);user-select:none;}
+.rdy-group>summary:hover{color:var(--fg);}
