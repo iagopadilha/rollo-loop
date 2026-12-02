@@ -888,11 +888,41 @@ function RepoTab() {
   </div>`;
 }
 
+function ChecklistView({ gates, filled }) {
+  const pending = gates.filter((g) => !g.ok && !g.optional);
+  const optional = gates.filter((g) => !g.ok && g.optional);
+  const passed = gates.filter((g) => g.ok);
+  const okCount = passed.length + optional.length;
+  const pct = gates.length ? Math.round((okCount / gates.length) * 100) : 0;
+  return html`<div class="ck-wrap">
+    <div class="ck-summary">
+      <div class="ck-summary-top">
+        <span class="ck-summary-title">${pending.length ? `${pending.length} pending item${pending.length === 1 ? '' : 's'} before approving` : 'All checks passed — ready to approve'}</span>
+        <span class=${'rdy-pill ' + (pending.length ? 'is-warn' : 'is-ok')}>${okCount}/${gates.length} ready</span>
+      </div>
+      <div class="ck-bar" role="progressbar" aria-valuenow=${okCount} aria-valuemax=${gates.length}>
+        <div class=${'ck-bar-fill' + (pending.length ? '' : ' is-done')} style=${{ width: pct + '%' }}></div>
+      </div>
+    </div>
+    ${pending.length ? html`<div class="ck-block">
+      <div class="ck-block-label">Action needed</div>
+      <ul class="plan-gates ck-list" aria-label="Pending checks">${pending.map((g) => html`<${Gate} key=${g.id} g=${g} />`)}</ul>
+    </div>` : null}
+    ${optional.length ? html`<div class="ck-block">
+      <div class="ck-block-label">Optional</div>
+      <ul class="plan-gates ck-list ck-compact" aria-label="Optional checks">${optional.map((g) => html`<${Gate} key=${g.id} g=${g} />`)}</ul>
+    </div>` : null}
+    ${passed.length ? html`<details class="ck-passed" open=${pending.length === 0}>
+      <summary><span class="ck-passed-ic" aria-hidden="true">✓</span> ${passed.length} passed check${passed.length === 1 ? '' : 's'}</summary>
+      <ul class="plan-gates ck-list ck-compact" aria-label="Passed checks">${passed.map((g) => html`<${Gate} key=${g.id} g=${g} />`)}</ul>
+    </details>` : null}
+    ${filled.length ? null : html`<div class="hint">The documents show up here as the AI writes them.</div>`}
+  </div>`;
+}
+
 function SidePanel() {
   const d = pl.data, docs = d.docs || {};
-  // prerequisites included (the whole picture); done first, then what is still open, optional-not-ready last (stable inside each group)
-  const rank = (g) => (g.ok ? 0 : g.optional ? 2 : 1);
-  const gates = d.gates.map((g, i) => ({ g, i })).sort((a, b) => rank(a.g) - rank(b.g) || a.i - b.i).map((x) => x.g);
+  const gates = d.gates;
   const okCount = gates.filter((g) => g.ok || g.optional).length;
   const filled = DOCS.filter(([k]) => k !== 'environment' && typeof docs[k] === 'string' && docs[k].trim());
   const envGate = gates.find((g) => g.id === ENV_GATE);
@@ -917,8 +947,7 @@ function SidePanel() {
       id=${'plan-tab-' + k} class="seg-btn" aria-selected=${String(cur[0] === k)} aria-controls="plan-doc" tabIndex=${cur[0] === k ? 0 : -1} title=${title}
       onClick=${() => pick(k)}>${label}</button>`)}</div></div>
     <div class="plan-scroll" id="plan-doc" role="tabpanel" aria-labelledby=${'plan-tab-' + cur[0]}>
-      ${cur[0] === 'checklist' ? html`<ul class="plan-gates" aria-label="Gates before approving">${gates.map((g) => html`<${Gate} key=${g.id} g=${g} />`)}</ul>
-        ${filled.length ? null : html`<div class="hint">The documents show up here as the AI writes them.</div>`}`
+      ${cur[0] === 'checklist' ? html`<${ChecklistView} gates=${gates} filled=${filled} />`
         : cur[0] === 'codebase' ? html`<${CodebaseTab} d=${d} />`
         : cur[0] === 'repos' ? html`<${RepoTab} />`
         : cur[0] === ENV_GATE ? html`<${EnvironmentTab} d=${d} />`
