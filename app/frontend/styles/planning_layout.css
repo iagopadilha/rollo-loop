@@ -40,7 +40,13 @@
 .plan-access-mcp{list-style:none;margin:0 0 8px;padding:0;font-size:12px;display:flex;flex-direction:column;gap:3px;}
 
 /* ---------- Antigravity-style chat & internal UI polish ---------- */
+.plan-switcher{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 var(--plan-inset) 10px;padding:0;}
+.plan-quick-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
 #app[data-mode="planning"] .plan-grid{gap:16px;}
+#app[data-mode="planning"] .plan-grid.is-view-chat,
+#app[data-mode="planning"] .plan-grid.is-view-plan{display:flex;justify-content:center;min-height:0;}
+#app[data-mode="planning"] .plan-grid.is-view-chat .plan-chat{width:min(880px,100%);max-width:100%;height:100%;}
+#app[data-mode="planning"] .plan-grid.is-view-plan .plan-docs{width:min(960px,100%);max-width:100%;height:100%;}
 #app[data-mode="planning"] .plan-col{border:0!important;border-radius:14px;background:transparent!important;}
 #app[data-mode="planning"] .plan-docs{background:var(--fill)!important;border:1px solid var(--line)!important;border-radius:14px;overflow:hidden;}
 #app[data-mode="planning"] .plan-chat{background:transparent!important;display:flex;flex-direction:column;}

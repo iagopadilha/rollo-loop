@@ -907,8 +907,29 @@ export function PlanningScreen() {
     return () => clearInterval(t);
   }, []);
   const d = pl.data, stage1 = d && (failingPrereqs().length > 0 || installerHeld());
+  const view = pl.view || 'chat';
+  const setView = (v, tab) => { pl.view = v; if (tab) pl.tab = tab; renderAll(); };
+  const gates = list(d && d.gates);
+  const okCount = gates.filter((g) => g.ok || g.optional).length;
   return html`<div class="plan">
     ${!d ? html`<${Notice} />` : stage1 ? html`<${Prerequisites} d=${d} />`
-      : html`<div class="plan-grid"><${SidePanel} /><${ChatCol} /></div>`}
+      : html`<div class="plan-switcher" role="toolbar" aria-label="Planning view">
+          <div class="st-seg" role="tablist" aria-label="View mode">
+            <button type="button" role="tab" aria-selected=${String(view === 'chat')} class=${'st-seg-opt' + (view === 'chat' ? ' is-on' : '')} onClick=${() => setView('chat')}>Chat</button>
+            <button type="button" role="tab" aria-selected=${String(view === 'plan')} class=${'st-seg-opt' + (view === 'plan' ? ' is-on' : '')} onClick=${() => setView('plan')}>
+              Plan &amp; Specs ${gates.length ? `(${okCount}/${gates.length})` : ''}</button>
+            <button type="button" role="tab" aria-selected=${String(view === 'split')} class=${'st-seg-opt' + (view === 'split' ? ' is-on' : '')} onClick=${() => setView('split')}>Split</button>
+          </div>
+          ${view === 'chat' ? html`<div class="plan-quick-links">
+            <button type="button" class="sk-pill" onClick=${() => setView('plan', 'checklist')}>Checklist ${gates.length ? `${okCount}/${gates.length}` : ''}</button>
+            <button type="button" class="sk-pill" onClick=${() => setView('plan', 'roadmap')}>Roadmap</button>
+            <button type="button" class="sk-pill" onClick=${() => setView('plan', 'flows')}>Flows</button>
+            <button type="button" class="sk-pill" onClick=${() => setView('plan', ENV_GATE)}>Test env</button>
+          </div>` : view === 'plan' ? html`<button type="button" class="btn btn-sm btn-ghost" onClick=${() => setView('chat')}>← Back to chat</button>` : null}
+        </div>
+        <div class=${'plan-grid is-view-' + view}>
+          ${view !== 'chat' ? html`<${SidePanel} />` : null}
+          ${view !== 'plan' ? html`<${ChatCol} />` : null}
+        </div>`}
   </div>`;
 }
