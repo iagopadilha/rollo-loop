@@ -74,8 +74,8 @@ pub fn claude_command(ctx: &AppCtx, opts: &LoopOpts, prompt: &str) -> Vec<String
     let provider = current_claude(opts);
     crate::providers::set_active(&provider); // the turn's environment adds this provider's sign-in (push_lock_env)
     let mut argv = claude_binaries::base_argv(&provider);
-    let is_gemini = crate::providers::by_ref(&provider).is_some_and(|p| p.is_gemini())
-        || crate::claude_accounts::command_base_name(&provider).eq_ignore_ascii_case("gemini");
+    let is_gemini =
+        crate::providers::by_ref(&provider).is_some_and(|p| p.is_gemini()) || crate::claude_accounts::command_base_name(&provider).eq_ignore_ascii_case("gemini");
     if is_gemini {
         for item in ["-p", prompt, "--output-format", "stream-json", "--yolo"] {
             argv.push(item.to_string());

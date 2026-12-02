@@ -154,9 +154,10 @@ impl SkillsCatalogService<'_> {
             .iter()
             .map(|(id, label, desc)| {
                 let default_skills = runtime_isolation::default_skills_for(id);
-                let saved = custom_profiles.and_then(|m| m.get(*id)).and_then(Value::as_array).map(|a| {
-                    a.iter().filter_map(Value::as_str).map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect::<Vec<_>>()
-                });
+                let saved = custom_profiles
+                    .and_then(|m| m.get(*id))
+                    .and_then(Value::as_array)
+                    .map(|a| a.iter().filter_map(Value::as_str).map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect::<Vec<_>>());
                 let customized = saved.is_some();
                 let skills = saved.unwrap_or_else(|| default_skills.clone());
                 json!({"id": id, "label": label, "description": desc, "default_skills": default_skills, "skills": skills, "customized": customized})
@@ -172,14 +173,7 @@ impl SkillsCatalogService<'_> {
         if !runtime_isolation::CONFIGURABLE_PROFILES.iter().any(|(id, _, _)| *id == profile) {
             return Err(AppError::new(Kind::InvalidSetting, format!("unknown stage profile: {profile}")));
         }
-        let mut stored = self
-            .app
-            .settings
-            .read_all_or_empty()
-            .get(runtime_isolation::PROFILE_SKILLS_KEY)
-            .and_then(Value::as_object)
-            .cloned()
-            .unwrap_or_default();
+        let mut stored = self.app.settings.read_all_or_empty().get(runtime_isolation::PROFILE_SKILLS_KEY).and_then(Value::as_object).cloned().unwrap_or_default();
         if body.get("reset") == Some(&Value::Bool(true)) {
             stored.remove(profile);
         } else {

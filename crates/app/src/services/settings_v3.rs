@@ -220,13 +220,7 @@ impl SettingsV3<'_> {
         let (code, output, error) = self.app.processes.run_and_wait(&argv, &folder, TEST_TIMEOUT_SECONDS, Some(&stdin_text), &[], Some(&env));
         let seconds = (started.elapsed().as_secs_f64() * 10.0).round() / 10.0;
         let parsed = output.find('{').and_then(|start| serde_json::from_str::<Value>(&output[start..]).ok()).unwrap_or(Value::Null);
-        let reply = parsed
-            .get("result")
-            .or_else(|| parsed.get("response"))
-            .and_then(Value::as_str)
-            .unwrap_or("")
-            .trim()
-            .to_string();
+        let reply = parsed.get("result").or_else(|| parsed.get("response")).and_then(Value::as_str).unwrap_or("").trim().to_string();
         let model = parsed.get("modelUsage").and_then(Value::as_object).and_then(|m| m.keys().next().cloned()).unwrap_or_default();
         let failed = code != 0 || parsed.get("is_error") == Some(&Value::Bool(true)) || parsed.is_null();
         let why = if failed {
@@ -343,8 +337,7 @@ impl SettingsV3<'_> {
             if !enabled && !OPTIONAL_AGENTS.contains(&name.as_str()) {
                 return Err(invalid(format!("{name} is part of the pipeline and cannot be turned off")));
             }
-            let valid_model = model.is_empty()
-                || (model.len() <= 120 && model.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | ':' | '/' | '-')));
+            let valid_model = model.is_empty() || (model.len() <= 120 && model.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | ':' | '/' | '-')));
             if !valid_model {
                 return Err(invalid(format!("invalid model id `{model}`")));
             }

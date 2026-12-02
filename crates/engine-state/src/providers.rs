@@ -23,17 +23,8 @@ use std::sync::{LazyLock, RwLock};
 
 pub const CONFIG_KEY: &str = "providers";
 pub const REF_PREFIX: &str = "provider:";
-pub const KINDS: [&str; 9] = [
-    "claude-subscription",
-    "claude-oauth-token",
-    "anthropic-api-key",
-    "anthropic-gateway",
-    "gemini-cli",
-    "codex-cli",
-    "agy-cli",
-    "opencode-cli",
-    "custom-cli",
-];
+pub const KINDS: [&str; 9] =
+    ["claude-subscription", "claude-oauth-token", "anthropic-api-key", "anthropic-gateway", "gemini-cli", "codex-cli", "agy-cli", "opencode-cli", "custom-cli"];
 const DEFAULT_COMMAND: &str = "claude";
 const GEMINI_COMMAND: &str = "gemini";
 const CODEX_COMMAND: &str = "codex";
@@ -176,9 +167,7 @@ pub fn read(config: &Map<String, Value>) -> Vec<Provider> {
 /// is installed on this machine.
 pub fn migrated(config: &Map<String, Value>) -> Vec<Provider> {
     let main = text(config.get("claude_binary"));
-    let auto_gemini = main.is_empty()
-        && crate::claude_binaries::resolve(DEFAULT_COMMAND).is_empty()
-        && !crate::claude_binaries::resolve(GEMINI_COMMAND).is_empty();
+    let auto_gemini = main.is_empty() && crate::claude_binaries::resolve(DEFAULT_COMMAND).is_empty() && !crate::claude_binaries::resolve(GEMINI_COMMAND).is_empty();
     let mut commands = vec![if !main.is_empty() {
         main
     } else if auto_gemini {
@@ -197,7 +186,11 @@ pub fn migrated(config: &Map<String, Value>) -> Vec<Provider> {
             Provider {
                 id: if position == 0 { "main".into() } else { clean_id(&format!("cli-{base}")) },
                 name: if position == 0 {
-                    if is_gemini { "Gemini CLI".into() } else { "Claude (subscription)".into() }
+                    if is_gemini {
+                        "Gemini CLI".into()
+                    } else {
+                        "Claude (subscription)".into()
+                    }
                 } else if is_gemini {
                     "Gemini CLI".into()
                 } else {
@@ -246,27 +239,15 @@ pub fn detect_clis() -> Vec<Value> {
 /// Curated preset models per provider kind.
 pub fn models_for_kind(kind: &str) -> Vec<(&'static str, &'static str)> {
     match kind {
-        "gemini-cli" => vec![
-            ("gemini-2.5-pro", "Gemini 2.5 Pro"),
-            ("gemini-2.5-flash", "Gemini 2.5 Flash"),
-            ("gemini-2.0-flash", "Gemini 2.0 Flash"),
-        ],
-        "codex-cli" => vec![
-            ("o3", "OpenAI o3"),
-            ("o4-mini", "OpenAI o4-mini"),
-            ("gpt-5", "GPT-5"),
-        ],
+        "gemini-cli" => vec![("gemini-2.5-pro", "Gemini 2.5 Pro"), ("gemini-2.5-flash", "Gemini 2.5 Flash"), ("gemini-2.0-flash", "Gemini 2.0 Flash")],
+        "codex-cli" => vec![("o3", "OpenAI o3"), ("o4-mini", "OpenAI o4-mini"), ("gpt-5", "GPT-5")],
         "agy-cli" => vec![
             ("gemini-2.5-pro", "Gemini 2.5 Pro"),
             ("claude-sonnet-4-5", "Claude Sonnet 4.5"),
             ("claude-opus-4-1", "Claude Opus 4.1"),
             ("gemini-2.5-flash", "Gemini 2.5 Flash"),
         ],
-        "opencode-cli" => vec![
-            ("anthropic/claude-sonnet-4-5", "Claude Sonnet 4.5"),
-            ("openai/o3", "OpenAI o3"),
-            ("google/gemini-2.5-pro", "Gemini 2.5 Pro"),
-        ],
+        "opencode-cli" => vec![("anthropic/claude-sonnet-4-5", "Claude Sonnet 4.5"), ("openai/o3", "OpenAI o3"), ("google/gemini-2.5-pro", "Gemini 2.5 Pro")],
         _ => vec![("opus", "Opus"), ("sonnet", "Sonnet"), ("haiku", "Haiku")],
     }
 }

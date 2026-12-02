@@ -56,11 +56,7 @@ const PLANNING_PROFILES: [&str; 4] = ["planning", "roadmapmap", "subprojects", "
 
 /// Default skills for a single profile name.
 pub fn default_skills_for(profile: &str) -> Vec<String> {
-    DEFAULT_ALLOWLIST
-        .iter()
-        .find(|(p, _)| *p == profile)
-        .map(|(_, skills)| skills.iter().map(|s| s.to_string()).collect())
-        .unwrap_or_default()
+    DEFAULT_ALLOWLIST.iter().find(|(p, _)| *p == profile).map(|(_, skills)| skills.iter().map(|s| s.to_string()).collect()).unwrap_or_default()
 }
 
 const PLANNING_SKILLS: [&str; 5] = ["orchestrator", "tlc-spec-driven", "repo-catalog", "backend-dev", "frontend-dev"];
