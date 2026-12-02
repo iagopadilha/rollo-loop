@@ -143,7 +143,7 @@ export function ProjectsSection() {
 }
 
 const THEME_CHOICES = [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']];
-const CONTROLS_CHOICES = [['left', 'Left (default)'], ['right', 'Right']];
+const CONTROLS_CHOICES = [['auto', 'Auto (OS)'], ['left', 'Left (macOS)'], ['right', 'Right (Windows)']];
 
 /** Appearance: Light / Dark / System + Window controls side (Left / Right, default Left). */
 export function AppearanceSection() {
@@ -169,7 +169,7 @@ export function AppearanceSection() {
         ${THEME_CHOICES.map(([value, label]) => html`<button key=${value} type="button" role="radio" class=${'st-seg-opt' + (mode === value ? ' is-on' : '')}
           aria-checked=${mode === value ? 'true' : 'false'} tabindex=${mode === value ? 0 : -1} data-theme-choice=${value} onClick=${() => choose(value)}>${label}</button>`)}
       </div><//>
-    <${SettingsRow} label="Window buttons position" labelId="set-l-controls-side" desc="Where minimize, fullscreen and close sit in the desktop app (default: left).">
+    <${SettingsRow} label="Window buttons" labelId="set-l-controls-side" desc="Auto uses Windows-style buttons on the top-right on Windows, and macOS traffic lights on the left on macOS.">
       <div class="st-seg" role="radiogroup" aria-labelledby="set-l-controls-side">
         ${CONTROLS_CHOICES.map(([value, label]) => html`<button key=${value} type="button" role="radio" class=${'st-seg-opt' + (side === value ? ' is-on' : '')}
           aria-checked=${side === value ? 'true' : 'false'} tabindex=${side === value ? 0 : -1} data-controls-choice=${value} onClick=${() => chooseSide(value)}>${label}</button>`)}

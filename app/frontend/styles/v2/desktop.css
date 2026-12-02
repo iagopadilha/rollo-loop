@@ -28,7 +28,15 @@ html[data-theme="dark"][data-window-inactive] .tl-group:not(:hover) .tl{backgrou
 .tl-in-end{display:none;}
 html[data-desktop][data-controls="right"] .tl-in-side,
 html[data-desktop][data-controls="right"] .tl-in-head{display:none!important;}
-html[data-desktop][data-controls="right"] .tl-in-end{display:inline-flex;flex-direction:row-reverse;margin-left:8px;padding-left:10px;border-left:1px solid var(--line);}
+html[data-desktop][data-controls="right"] .tl-in-end{display:inline-flex;margin-left:8px;padding-left:10px;border-left:1px solid var(--line);}
+html[data-desktop][data-controls="right"][data-controls-style="mac"] .tl-in-end{flex-direction:row-reverse;}
+.tl-win{gap:2px;}
+.win-btn{width:34px;height:28px;padding:0;margin:0;border:0;border-radius:6px;background:transparent;color:var(--fg2);display:inline-flex;align-items:center;justify-content:center;cursor:default;transition:background .12s,color .12s;}
+.win-btn:hover{background:var(--hover-wash2);color:var(--fg);}
+.win-btn:active{background:var(--fill2);}
+.win-close:hover{background:#e81123;color:#fff;}
+.win-close:active{background:#c50f1f;color:#fff;}
+.win-btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
 
 /* ---------- sidebar toggle ---------- */
 .tl-toggle{width:28px;height:28px;padding:0;border:0;border-radius:7px;background:none;color:var(--fg2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;}

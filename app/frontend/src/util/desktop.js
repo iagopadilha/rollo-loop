@@ -36,13 +36,28 @@ export function toggleSidebar() {
 }
 export function onSidebarChange(fn) { subscribers.add(fn); return () => subscribers.delete(fn); }
 
-/** 'left' (default) | 'right': which side of the window the close/minimize/maximize buttons sit on. */
+export const isMacOS = () => /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '');
+
+/** 'auto' (default: macOS -> left/mac, Windows/Linux -> right/windows) | 'left' | 'right'. */
 export function getWindowControlsSide() {
-  try { return localStorage.getItem(CONTROLS_SIDE_KEY) === 'right' ? 'right' : 'left'; } catch (_) { return 'left'; }
+  try {
+    const v = localStorage.getItem(CONTROLS_SIDE_KEY);
+    return v === 'left' || v === 'right' ? v : 'auto';
+  } catch (_) { return 'auto'; }
+}
+export function resolvedWindowControls(mode = getWindowControlsSide()) {
+  if (mode === 'left') return { side: 'left', style: 'mac' };
+  if (mode === 'right') return { side: 'right', style: 'windows' };
+  return isMacOS() ? { side: 'left', style: 'mac' } : { side: 'right', style: 'windows' };
+}
+function applyControls(mode) {
+  const { side, style } = resolvedWindowControls(mode);
+  document.documentElement.setAttribute('data-controls', side);
+  document.documentElement.setAttribute('data-controls-style', style);
 }
 export function setWindowControlsSide(side) {
-  const next = side === 'right' ? 'right' : 'left';
-  document.documentElement.setAttribute('data-controls', next);
+  const next = side === 'left' || side === 'right' ? side : 'auto';
+  applyControls(next);
   try { localStorage.setItem(CONTROLS_SIDE_KEY, next); } catch (_) { /* private mode */ }
   for (const fn of [...controlsSubscribers]) fn(next);
 }
@@ -63,7 +78,7 @@ export function initDesktop() {
   const root = document.documentElement;
   root.setAttribute('data-desktop', '');
   root.setAttribute('data-side', readSidebar());
-  root.setAttribute('data-controls', getWindowControlsSide());
+  applyControls(getWindowControlsSide());
   const active = (on) => { if (on) root.removeAttribute('data-window-inactive'); else root.setAttribute('data-window-inactive', ''); };
   window.addEventListener('focus', () => active(true));
   window.addEventListener('blur', () => active(false));

@@ -816,13 +816,17 @@ function ChatCol() {
       html`<button key="x" type="button" class="btn btn-sm btn-ghost" onClick=${() => { pl.err = null; renderAll(); }}>Dismiss</button>`] : null}</div>
     <form class="plan-form" id="plan-form" aria-label="Message to the planning AI" onSubmit=${submit}>
       <div class="plan-lock" role="status" hidden=${!lock}>${lock || ''}</div>
-      <div class="cp-box plan-box">
+      <div class="cp-box plan-box ag-composer">
         <textarea id="plan-text" ref=${taRef} rows="3" aria-label="Message" disabled=${!!lock} maxlength=${MAX_TEXT}
-          placeholder=${lock ? '' : 'Answer the questions or describe what the project needs… (Enter sends, Shift+Enter new line)'}
+          placeholder=${lock ? '' : 'Ask anything or describe what to build… (Enter sends, Shift+Enter new line)'}
           onInput=${(e) => { pl.draft = e.currentTarget.value; }} onKeyDown=${keyDown}></textarea>
-        <button type="submit" class="btn btn-primary" id="plan-send" disabled=${!!lock || busy || pl.sending}>${busy ? 'Writing…' : 'Send'}</button>
+        <div class="ag-composer-bar">
+          <span class="ag-composer-hint" title=${CHAT_SAFE_TEXT}>Specs only · code protected by guard</span>
+          <button type="submit" class="ag-send-btn" id="plan-send" aria-label=${busy ? 'Writing…' : 'Send'} title=${busy ? 'Writing…' : 'Send (Enter)'} disabled=${!!lock || busy || pl.sending}>
+            ${busy ? html`<span class="ag-send-spin" aria-hidden="true"></span>` : html`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>`}
+          </button>
+        </div>
       </div>
-      <p class="plan-safe">${CHAT_SAFE_TEXT}</p>
     </form>
   </section>`;
 }

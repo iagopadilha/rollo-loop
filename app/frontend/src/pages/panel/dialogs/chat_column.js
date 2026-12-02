@@ -120,9 +120,14 @@ export function ChatColumn({ chat }) {
         ${conversation.lastText ? html`<button type="button" class="bd-link" disabled=${isPending} onClick=${() => sendQuestion(conversation, chat.scope, conversation.lastText, true)}>try again</button>` : null}</div>` : null}
     </div>
     <div class="bd-chips">${list(chat.suggestions).map((suggestion) => html`<button key=${suggestion} type="button" class="bd-chip" disabled=${isPending} onClick=${() => ask(suggestion)}>${suggestion}</button>`)}</div>
-    <div class="bd-chat-input">
-      <input type="text" ref=${inputRef} class="bd-input" placeholder=${chat.placeholder || 'Ask the AI (read-only)…'} aria-label="Question for the AI" onKeyDown=${onInputKeyDown} />
-      <button type="button" class="bd-button bd-button-primary" disabled=${isPending} onClick=${sendFromInput}>Send</button>
+    <div class="bd-chat-input ag-composer">
+      <textarea ref=${inputRef} rows="2" class="bd-input" placeholder=${chat.placeholder || 'Ask the AI (read-only)…'} aria-label="Question for the AI" disabled=${isPending} onKeyDown=${onInputKeyDown}></textarea>
+      <div class="ag-composer-bar">
+        <span class="ag-composer-hint">Read-only assistant</span>
+        <button type="button" class="ag-send-btn" aria-label="Send" title="Send (Enter)" disabled=${isPending} onClick=${sendFromInput}>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        </button>
+      </div>
     </div>
   </aside>`;
 }

@@ -38,3 +38,67 @@
 .plan-access-lose{opacity:.6;text-decoration:line-through;}
 .plan-access-h{margin:10px 0 4px;font-size:13px;}
 .plan-access-mcp{list-style:none;margin:0 0 8px;padding:0;font-size:12px;display:flex;flex-direction:column;gap:3px;}
+
+/* ---------- Antigravity-style chat & internal UI polish ---------- */
+#app[data-mode="planning"] .plan-grid{gap:16px;}
+#app[data-mode="planning"] .plan-col{border:0!important;border-radius:14px;background:transparent!important;}
+#app[data-mode="planning"] .plan-docs{background:var(--fill)!important;border:1px solid var(--line)!important;border-radius:14px;overflow:hidden;}
+#app[data-mode="planning"] .plan-chat{background:transparent!important;display:flex;flex-direction:column;}
+#app[data-mode="planning"] .plan-h{padding:10px 14px;border-bottom:1px solid var(--line);gap:8px;align-items:center;}
+#app[data-mode="planning"] .plan-title{font-size:14px;font-weight:600;text-transform:none!important;letter-spacing:-.01em;color:var(--fg);}
+
+/* Planning tabs: sleek pills */
+#app[data-mode="planning"] .plan-tabs{padding:10px 12px 8px;gap:4px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;}
+#app[data-mode="planning"] .plan-tab{border:0;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:500;color:var(--fg2);background:transparent;transition:background .12s,color .12s;}
+#app[data-mode="planning"] .plan-tab:hover{background:var(--hover-wash2);color:var(--fg);}
+#app[data-mode="planning"] .plan-tab.on,#app[data-mode="planning"] .plan-tab[aria-selected="true"]{background:var(--bg);color:var(--fg);box-shadow:0 1px 2px var(--shadow);}
+
+/* Checklist items: soft modern cards */
+#app[data-mode="planning"] .plan-check-item,#app[data-mode="planning"] .ck-item{border-radius:10px!important;border:1px solid var(--line)!important;background:var(--bg)!important;margin-bottom:6px;}
+
+/* Chat messages: Antigravity-style (user = right pill bubble, assistant = clean borderless prose) */
+.plan-list,.bd-chat-list{padding:18px 20px!important;display:flex;flex-direction:column;gap:18px!important;}
+.plan-list .ch-msg,.bd-chat-list .bd-msg{border:0!important;padding:0!important;background:transparent!important;max-width:100%;}
+.plan-list .ch-msg.ch-user,.plan-list .ch-msg.user,.bd-chat-list .bd-msg-user{
+  align-self:flex-end;max-width:80%;padding:10px 14px!important;border-radius:16px 16px 4px 16px!important;
+  background:var(--fill2)!important;color:var(--fg);font-size:13.5px;line-height:1.5;border:1px solid var(--line)!important;
+}
+.plan-list .ch-msg.ch-ai,.plan-list .ch-msg.assistant,.bd-chat-list .bd-msg-ai{
+  align-self:flex-start;width:100%;max-width:100%;background:transparent!important;color:var(--fg);font-size:13.5px;line-height:1.65;
+}
+.plan-list .ch-msg .md p,.bd-chat-list .bd-msg-ai .md p{margin:0 0 10px;}
+.plan-list .ch-msg .md p:last-child,.bd-chat-list .bd-msg-ai .md p:last-child{margin-bottom:0;}
+.plan-list .ch-msg .md code,.bd-chat-list .bd-msg-ai .md code{
+  padding:1px 5px;border-radius:5px;background:var(--fill2);font-size:12px;border:1px solid var(--line);
+}
+.plan-list .ch-msg .md pre,.bd-chat-list .bd-msg-ai .md pre{
+  padding:10px 12px;border-radius:10px;background:var(--fill);border:1px solid var(--line);overflow:auto;
+}
+
+/* Antigravity unified composer card */
+.plan-form{padding:10px 16px 12px!important;border-top:0!important;background:transparent!important;}
+.ag-composer{
+  display:flex!important;flex-direction:column!important;gap:6px!important;padding:10px 12px 8px!important;
+  border-radius:16px!important;border:1px solid var(--line)!important;background:var(--fill)!important;
+  box-shadow:0 4px 18px var(--shadow);transition:border-color .15s,box-shadow .15s;
+}
+.ag-composer:focus-within{border-color:var(--accent)!important;box-shadow:0 0 0 2px var(--accent-soft),0 6px 22px var(--shadow);}
+.ag-composer textarea{
+  width:100%!important;border:0!important;background:transparent!important;color:var(--fg)!important;
+  font:400 13.5px/1.5 var(--sans)!important;padding:2px 4px!important;resize:none;outline:none!important;min-height:46px;
+}
+.ag-composer-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:4px;}
+.ag-composer-hint{font-size:11.5px;color:var(--fg2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ag-send-btn{
+  flex:none;width:32px;height:32px;border:0;border-radius:50%;background:var(--accent);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s,opacity .12s;
+}
+.ag-send-btn:hover:not(:disabled){opacity:.9;transform:scale(1.04);}
+.ag-send-btn:disabled{opacity:.4;cursor:default;}
+.ag-send-spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:ag-spin .7s linear infinite;}
+@keyframes ag-spin{to{transform:rotate(360deg);}}
+
+/* Subtle thin scrollbars across internal panels */
+.plan-list::-webkit-scrollbar,.plan-docs::-webkit-scrollbar,.bd-chat-list::-webkit-scrollbar,.sk-list::-webkit-scrollbar,.st-content::-webkit-scrollbar{width:7px;height:7px;}
+.plan-list::-webkit-scrollbar-thumb,.plan-docs::-webkit-scrollbar-thumb,.bd-chat-list::-webkit-scrollbar-thumb,.sk-list::-webkit-scrollbar-thumb,.st-content::-webkit-scrollbar-thumb{background:var(--line4);border-radius:999px;}
+.plan-list::-webkit-scrollbar-track,.plan-docs::-webkit-scrollbar-track,.bd-chat-list::-webkit-scrollbar-track,.sk-list::-webkit-scrollbar-track,.st-content::-webkit-scrollbar-track{background:transparent;}
