@@ -139,7 +139,8 @@
 .rdy-card{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--fill);display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.45;color:var(--fg);}
 .rdy-card.is-err{border-color:rgba(255,95,87,.35);background:rgba(255,95,87,.06);}
 .rdy-card.is-warn{border-color:rgba(245,158,11,.25);background:rgba(245,158,11,.05);}
-.rdy-card-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;}
+.rdy-card-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.rdy-cta{margin-left:auto;height:24px!important;min-height:24px!important;padding:0 10px!important;font-size:11.5px!important;}
 .rdy-badge{font:600 10px var(--mono);text-transform:uppercase;padding:1px 6px;border-radius:6px;flex:none;}
 .rdy-badge.is-err{background:rgba(255,95,87,.18);color:var(--danger);}
 .rdy-badge.is-warn{background:rgba(245,158,11,.18);color:#f59e0b;}

@@ -16,6 +16,7 @@ import { RoadmapPreview } from './roadmap_preview.js';
 import { APPROVAL_NOTICE } from './new_loop.js';
 import { RepoManager, RepoConfirm, featureRepoRows, fetchProjectRepos, fetchCatalog, repoConfirmContent } from '../repo_manager.js';
 import { loadWorkspace } from './workspace.js';
+import { openWorkspaceDialog } from './workspace_dialog.js';
 import { reloadProgress, initializeStructure, chooseConformance, mapCodebase, mapRunning, MapStatus, monorepoMode } from './progress_trail.js';
 import { SubprojectsInstallerPanel, loadSubprojects, subprojectsData, onSubprojectsChanged } from './subprojects.js';
 import { ProjectInstallerPanel } from './project_installer.js';
@@ -278,24 +279,70 @@ function UncommittedBlock({ u }) {
 }
 // RDY-01..03: grouped items {kind, repo, files, text, fix}; when present they replace the text list (old payloads keep the fallback).
 const readyItems = (r) => list(r.items).filter((x) => x && typeof x === 'object' && (x.text || x.repo || list(x.files).length));
-function ReadyCard({ isProblem, repo, text, files, fix }) {
+function normalizeReadyEntry({ isProblem, repo, text, files, fix }) {
+  const raw = String(text || '').trim();
   const cleanFiles = list(files).map(String).filter(Boolean);
-  // Avoid repeating the file list if the backend already appended it after a colon in `text`.
-  let summary = String(text || '').trim();
-  if (cleanFiles.length && summary.includes(cleanFiles[0])) {
-    const idx = summary.indexOf(cleanFiles[0]);
-    if (idx > 0) summary = summary.slice(0, idx).replace(/[:,\s]+$/, '');
+  let category = isProblem ? 'Blocker' : 'Check';
+  let title = raw;
+  let actionText = String(fix || '').trim();
+  let cta = null;
+
+  if (/already verified\/blocked|nothing to do/i.test(raw)) {
+    category = 'Roadmap';
+    title = 'No pending features to run (all features are already verified or blocked).';
+    actionText = 'Add a new feature or stage in the Planning chat, or reopen a blocked feature.';
+    cta = { label: 'Open chat', run: () => { pl.view = 'chat'; renderAll(); } };
+  } else if (/uncommitted/i.test(raw)) {
+    category = 'Git';
+    const n = cleanFiles.length;
+    title = /NOT be carried/i.test(raw)
+      ? `${n || 'Some'} uncommitted file${n === 1 ? '' : 's'} will not be copied to the loop worktree.`
+      : `${n || 'Some'} uncommitted setup file${n === 1 ? '' : 's'} will be carried into the worktree.`;
+    actionText = /NOT be carried/i.test(raw) ? 'Commit them on your branch if the loop depends on them.' : '';
+    cta = { label: 'Workspace', run: () => openWorkspaceDialog() };
+  } else if (/LOOP_NOTIFY_TO|channel email is on/i.test(raw)) {
+    category = 'Notifications';
+    title = 'E-mail channel is enabled without recipients (LOOP_NOTIFY_TO).';
+    actionText = 'Add recipient e-mails or turn off E-mail in Settings > Notifications.';
+    cta = { label: 'Notifications', run: () => { location.hash = '#/settings/notifications'; } };
+  } else if (/unknown notice channel/i.test(raw)) {
+    category = 'Notifications';
+    const ch = (raw.split(':').pop() || '').trim();
+    title = `Unknown notification channel configured: ${ch || 'invalid'}.`;
+    actionText = 'Remove it from LOOP_NOTIFY_CHANNELS in Settings > Notifications.';
+    cta = { label: 'Notifications', run: () => { location.hash = '#/settings/notifications'; } };
+  } else if (/package\.json without a lockfile/i.test(raw)) {
+    category = 'Dependencies';
+    title = 'Root Node project has package.json without a lockfile.';
+    actionText = 'Run `npm install` and commit package-lock.json, or set Setup to `npm install`.';
+  } else if (/outside any subproject/i.test(raw)) {
+    category = 'Subprojects';
+    const feat = (raw.match(/feature\s+([^\s:]+)/i) || [])[1] || '';
+    const pathMatch = (raw.match(/\(([^)]+)\)/) || [])[1] || '';
+    title = `${feat ? `Feature \`${feat}\`` : 'Feature'} touches path outside subprojects${pathMatch ? ` (${pathMatch})` : ''}.`;
+    actionText = 'Agents will use root rules only for this path.';
+  } else if (cleanFiles.length && title.includes(cleanFiles[0])) {
+    const idx = title.indexOf(cleanFiles[0]);
+    if (idx > 0) title = title.slice(0, idx).replace(/[:,\s]+$/, '');
   }
+  // Stable deduplication key (ignores secret-redaction variations like [redacted] vs paths).
+  const dedupeKey = (category + '|' + (repo || '') + '|' + title).toLowerCase();
+  return { isProblem, category, repo, title, files: cleanFiles, actionText, cta, dedupeKey };
+}
+
+function ReadyCard({ entry }) {
+  const { isProblem, category, repo, title, files, actionText, cta } = entry;
   return html`<div class=${'rdy-card ' + (isProblem ? 'is-err' : 'is-warn')} data-repo=${repo || ''}>
     <div class="rdy-card-head">
-      <span class=${'rdy-badge ' + (isProblem ? 'is-err' : 'is-warn')}>${isProblem ? 'Problem' : 'Warning'}</span>
+      <span class=${'rdy-badge ' + (isProblem ? 'is-err' : 'is-warn')}>${category}</span>
       ${repo ? html`<span class="rdy-repo mono">${repo}</span>` : null}
-      <span class="rdy-text">${summary}</span>
+      <span class="rdy-text">${title}</span>
+      ${cta ? html`<button type="button" class="btn btn-sm rdy-cta" onClick=${cta.run}>${cta.label}</button>` : null}
     </div>
-    ${cleanFiles.length ? html`<details class="rdy-files"><summary>${cleanFiles.length} file${cleanFiles.length === 1 ? '' : 's'}</summary>
-      <ul class="rdy-file-list mono">${cleanFiles.slice(0, 20).map((f, i) => html`<li key=${i}>${f}</li>`)}${cleanFiles.length > 20 ? html`<li>+${cleanFiles.length - 20} more</li>` : null}</ul>
+    ${files.length ? html`<details class="rdy-files"><summary>${files.length} file${files.length === 1 ? '' : 's'}</summary>
+      <ul class="rdy-file-list mono">${files.slice(0, 20).map((f, i) => html`<li key=${i}>${f}</li>`)}${files.length > 20 ? html`<li>+${files.length - 20} more</li>` : null}</ul>
     </details>` : null}
-    ${fix ? html`<div class="rdy-fix">${String(fix)}</div>` : null}
+    ${actionText ? html`<div class="rdy-fix">${actionText}</div>` : null}
   </div>`;
 }
 
@@ -305,33 +352,29 @@ function ReadyBody() {
   const when = r.at ? fmtHour(r.at) : '';
   const running = r.state === 'running' || rdy.running;
   const rawItems = readyItems(r);
-  const seen = new Set(rawItems.map((x) => String(x.text || '')));
   const problems = [];
   const warnings = [];
-  if (r.state === 'error') problems.push({ text: 'Readiness check did not run: ' + (r.error || 'unknown error') });
+  const seenKeys = new Set();
+  const push = (raw) => {
+    const entry = normalizeReadyEntry(raw);
+    if (seenKeys.has(entry.dedupeKey)) return;
+    seenKeys.add(entry.dedupeKey);
+    if (entry.isProblem) problems.push(entry); else warnings.push(entry);
+  };
+  if (r.state === 'error') push({ isProblem: true, text: 'Readiness check failed: ' + (r.error || 'unknown error') });
   for (const it of rawItems) {
     const isProblem = it.level ? it.level === 'problem' : /problem|error|block|missing-roadmap/i.test(String(it.kind || ''));
-    const entry = { repo: it.repo, text: it.text, files: it.files, fix: it.fix };
-    if (isProblem) problems.push(entry); else warnings.push(entry);
+    push({ isProblem, repo: it.repo, text: it.text, files: it.files, fix: it.fix });
   }
-  for (const x of list(r.problems)) {
-    const t = String(x);
-    if (!seen.has(t)) problems.push({ text: t });
-  }
+  for (const x of list(r.problems)) push({ isProblem: true, text: String(x) });
   if (!rawItems.length) {
     for (const u of uncommittedBlocks(r)) {
       const setup = list(u.setup_files), other = list(u.other_changes);
-      if (setup.length) warnings.push({ repo: u.repo, text: `${setup.length} uncommitted setup file(s) will be carried into the worktree`, files: setup });
-      if (other.length) warnings.push({ repo: u.repo, text: `${other.length} uncommitted file(s) will NOT be carried`, files: other, fix: 'Commit these files first if the loop needs them.' });
+      if (setup.length) push({ isProblem: false, repo: u.repo, text: 'uncommitted setup files', files: setup });
+      if (other.length) push({ isProblem: false, repo: u.repo, text: 'uncommitted changes will NOT be carried', files: other });
     }
   }
-  const seenWarn = new Set(warnings.map((w) => String(w.text || '').toLowerCase()));
-  for (const x of warningTexts(r)) {
-    if (!seen.has(x) && !seenWarn.has(x.toLowerCase())) {
-      seenWarn.add(x.toLowerCase());
-      warnings.push({ text: x });
-    }
-  }
+  for (const x of warningTexts(r)) push({ isProblem: false, text: x });
   return html`<div class="plan-ready rdy-wrap" id="plan-ready-body">
     <div class="rdy-bar">
       <div class="rdy-pills">
@@ -343,10 +386,10 @@ function ReadyBody() {
       </div>
       <button type="button" class="btn btn-sm" id="plan-ready-run" disabled=${running || busyNow()} onClick=${runReadiness}>${running ? 'Checking…' : 'Run again'}</button>
     </div>
-    ${problems.length ? html`<div class="rdy-list">${problems.map((p, i) => html`<${ReadyCard} key=${'p' + i} isProblem=${true} ...${p} />`)}</div>` : null}
+    ${problems.length ? html`<div class="rdy-list">${problems.map((p, i) => html`<${ReadyCard} key=${'p' + i} entry=${p} />`)}</div>` : null}
     ${warnings.length ? html`<details class="rdy-group" open=${!problems.length && warnings.length <= 2}>
       <summary>${warnings.length} warning${warnings.length === 1 ? '' : 's'} (non-blocking)</summary>
-      <div class="rdy-list">${warnings.map((w, i) => html`<${ReadyCard} key=${'w' + i} isProblem=${false} ...${w} />`)}</div>
+      <div class="rdy-list">${warnings.map((w, i) => html`<${ReadyCard} key=${'w' + i} entry=${w} />`)}</div>
     </details>` : null}
   </div>`;
 }
