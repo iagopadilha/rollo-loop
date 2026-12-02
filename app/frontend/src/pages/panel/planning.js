@@ -893,9 +893,9 @@ function ChatCol() {
     <form class="plan-form" id="plan-form" aria-label="Message to the planning AI" onSubmit=${submit}>
       <div class="plan-lock" role="status" hidden=${!lock}>${lock || ''}</div>
       <div class="cp-box plan-box ag-composer">
-        <textarea id="plan-text" ref=${taRef} rows="3" aria-label="Message" disabled=${!!lock} maxlength=${MAX_TEXT}
+        <textarea id="plan-text" ref=${taRef} rows="1" aria-label="Message" disabled=${!!lock} maxlength=${MAX_TEXT}
           placeholder=${lock ? '' : 'Ask anything or describe what to build… (Enter sends, Shift+Enter new line)'}
-          onInput=${(e) => { pl.draft = e.currentTarget.value; }} onKeyDown=${keyDown}></textarea>
+          onInput=${(e) => { pl.draft = e.currentTarget.value; e.currentTarget.style.height = 'auto'; e.currentTarget.style.height = Math.min(120, e.currentTarget.scrollHeight) + 'px'; }} onKeyDown=${keyDown}></textarea>
         <div class="ag-composer-bar">
           <span class="ag-composer-hint" title=${CHAT_SAFE_TEXT}>Specs only · code protected by guard</span>
           <button type="submit" class="ag-send-btn" id="plan-send" aria-label=${busy ? 'Writing…' : 'Send'} title=${busy ? 'Writing…' : 'Send (Enter)'} disabled=${!!lock || busy || pl.sending}>

@@ -97,22 +97,22 @@
 }
 .cmsg.ai .md table{border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0;}
 
-/* Antigravity unified composer card */
-.plan-form{padding:10px 16px 12px!important;border-top:0!important;background:transparent!important;}
+/* Antigravity unified composer card (compact, auto-grow) */
+.plan-form{padding:6px 12px 10px!important;border-top:0!important;background:transparent!important;}
 .ag-composer{
-  display:flex!important;flex-direction:column!important;gap:6px!important;padding:10px 12px 8px!important;
-  border-radius:16px!important;border:1px solid var(--line)!important;background:var(--fill)!important;
-  box-shadow:0 4px 18px var(--shadow);transition:border-color .15s,box-shadow .15s;
+  display:flex!important;flex-direction:column!important;gap:4px!important;padding:8px 10px 6px!important;
+  border-radius:14px!important;border:1px solid var(--line)!important;background:var(--fill)!important;
+  box-shadow:0 2px 12px var(--shadow);transition:border-color .15s;
 }
-.ag-composer:focus-within{border-color:var(--accent)!important;box-shadow:0 0 0 2px var(--accent-soft),0 6px 22px var(--shadow);}
+.ag-composer:focus-within{border-color:var(--line4)!important;}
 .ag-composer textarea{
   width:100%!important;border:0!important;background:transparent!important;color:var(--fg)!important;
-  font:400 13.5px/1.5 var(--sans)!important;padding:2px 4px!important;resize:none;outline:none!important;min-height:46px;
+  font:400 13px/1.45 var(--sans)!important;padding:2px 4px!important;resize:none;outline:none!important;min-height:24px!important;max-height:120px;overflow-y:auto;
 }
-.ag-composer-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:4px;}
-.ag-composer-hint{font-size:11.5px;color:var(--fg2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ag-composer-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:2px;}
+.ag-composer-hint{font-size:11px;color:var(--fg2);opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .ag-send-btn{
-  flex:none;width:32px;height:32px;border:0;border-radius:50%;background:var(--accent);color:#fff;
+  flex:none;width:28px;height:28px;border:0;border-radius:50%;background:var(--fg);color:var(--bg);
   display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s,opacity .12s;
 }
 .ag-send-btn:hover:not(:disabled){opacity:.9;transform:scale(1.04);}
