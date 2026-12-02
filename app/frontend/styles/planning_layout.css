@@ -64,7 +64,9 @@
 #app[data-mode="planning"] .plan-check-item,#app[data-mode="planning"] .ck-item{border-radius:10px!important;border:1px solid var(--line)!important;background:var(--bg)!important;margin-bottom:6px;}
 
 /* Chat messages: Antigravity-style (user = right rounded bubble, assistant = clean borderless prose) */
-.plan-list,.bd-chat-list{padding:20px 22px!important;display:flex;flex-direction:column;gap:20px!important;}
+.plan-list,.bd-chat-list{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;padding:20px 22px 16px!important;display:flex;flex-direction:column;gap:20px!important;}
+.ch-think{flex:none;margin:6px 14px 4px!important;padding:5px 12px!important;width:fit-content;border-radius:999px;background:var(--fill);border:1px solid var(--line);font:500 12px var(--sans)!important;color:var(--fg2)!important;display:inline-flex;align-items:center;gap:8px;}
+.ch-think[hidden]{display:none!important;}
 .plan-list .cmsg,.bd-chat-list .bd-msg,.cmsg{border:0!important;border-radius:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;max-width:100%!important;}
 .cmsg.user{align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:78%!important;}
 .cmsg.user .cmsg-b{
