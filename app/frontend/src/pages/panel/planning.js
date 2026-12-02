@@ -804,8 +804,10 @@ function Msg({ m }) {
   const ai = m.role === 'ai';
   const meta = [fmtHour(m.at), ai && isNum(m.cost_usd) ? cost(m.cost_usd) : ''].filter(Boolean).join(' · ');
   return html`<div class=${'cmsg ' + (ai ? 'ai' : 'user') + (m.pending ? ' plan-pending' : '')}>
-    <div class="cmsg-h"><span>${ai ? 'AI · writes the plan' : 'you'}</span><span class="t">${meta}</span></div>
-    ${ai ? html`<div class="cmsg-b md"><${Markdown} source=${m.text == null ? '' : String(m.text)} /></div>` : html`<div class="cmsg-b">${String(m.text == null ? '' : m.text)}</div>`}
+    ${ai
+      ? html`<div class="cmsg-b md"><${Markdown} source=${m.text == null ? '' : String(m.text)} /></div>`
+      : html`<div class="cmsg-b">${String(m.text == null ? '' : m.text)}</div>`}
+    ${meta ? html`<div class="cmsg-meta">${meta}</div>` : null}
   </div>`;
 }
 function messagesNow() {
