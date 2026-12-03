@@ -17,6 +17,7 @@ import { APPROVAL_NOTICE } from './new_loop.js';
 import { RepoManager, RepoConfirm, featureRepoRows, fetchProjectRepos, fetchCatalog, repoConfirmContent } from '../repo_manager.js';
 import { loadWorkspace } from './workspace.js';
 import { openWorkspaceDialog } from './workspace_dialog.js';
+import { navigate } from './router.js';
 import { reloadProgress, initializeStructure, chooseConformance, mapCodebase, mapRunning, MapStatus, monorepoMode } from './progress_trail.js';
 import { SubprojectsInstallerPanel, loadSubprojects, subprojectsData, onSubprojectsChanged } from './subprojects.js';
 import { ProjectInstallerPanel } from './project_installer.js';
@@ -304,13 +305,13 @@ function normalizeReadyEntry({ isProblem, repo, text, files, fix }) {
     category = 'Notifications';
     title = 'E-mail channel is enabled without recipients (LOOP_NOTIFY_TO).';
     actionText = 'Add recipient e-mails or turn off E-mail in Settings > Notifications.';
-    cta = { label: 'Notifications', run: () => { location.hash = '#/settings/notifications'; } };
+    cta = { label: 'Notifications', run: () => navigate('/settings/notifications') };
   } else if (/unknown notice channel/i.test(raw)) {
     category = 'Notifications';
     const ch = (raw.split(':').pop() || '').trim();
     title = `Unknown notification channel configured: ${ch || 'invalid'}.`;
     actionText = 'Remove it from LOOP_NOTIFY_CHANNELS in Settings > Notifications.';
-    cta = { label: 'Notifications', run: () => { location.hash = '#/settings/notifications'; } };
+    cta = { label: 'Notifications', run: () => navigate('/settings/notifications') };
   } else if (/package\.json without a lockfile/i.test(raw)) {
     category = 'Dependencies';
     title = 'Root Node project has package.json without a lockfile.';
