@@ -963,19 +963,29 @@ function ChecklistView({ gates, filled }) {
   </div>`;
 }
 
-function SidePanel() {
-  const d = pl.data, docs = d.docs || {};
-  const gates = d.gates;
+function planTabsFor(d) {
+  const docs = (d && d.docs) || {};
+  const gates = list(d && d.gates);
   const okCount = gates.filter((g) => g.ok || g.optional).length;
   const filled = DOCS.filter(([k]) => k !== 'environment' && typeof docs[k] === 'string' && docs[k].trim());
   const envGate = gates.find((g) => g.id === ENV_GATE);
-  const mapped = Object.keys((d.codebase && d.codebase.docs) || {}).length;
-  const openQuestions = list(d.open_questions).length;
-  const tabs = [['checklist', `Checklist ${okCount}/${gates.length}`, 'Checklist before approving'],
-    ...(openQuestions ? [[QUESTIONS_GATE, `Open questions ${openQuestions}`, 'Questions the ROADMAP still has open: answer them in the chat']] : []),
-    ...(mapped ? [['codebase', `Codebase ${mapped}`, 'What the map found in the existing code: docs/codebase']] : []), ...filled.map(([k, label, file]) => [k, label, '.specs/project/' + file]),
-    ...(pl.repos && (pl.repos.multi || suggestedCount()) ? [['repos', 'Repositories' + (suggestedCount() ? ` ${suggestedCount()} suggested` : ''), 'Which repositories take part in this project']] : []),
-    [ENV_GATE, 'Test environment' + (envGate && envGate.ok ? ' ✓' : ''), 'How the loop runs the real app to test: .specs/project/TEST-ENVIRONMENT.md']];
+  const mapped = Object.keys((d && d.codebase && d.codebase.docs) || {}).length;
+  const openQuestions = list(d && d.open_questions).length;
+  return [
+    ['checklist', `Checklist ${okCount}/${gates.length}`, 'Checklist before approving'],
+    ...(openQuestions ? [[QUESTIONS_GATE, `Questions ${openQuestions}`, 'Open questions in ROADMAP']] : []),
+    ...(mapped ? [['codebase', `Codebase ${mapped}`, 'Mapped codebase docs']] : []),
+    ...filled.map(([k, label, file]) => [k, label, '.specs/project/' + file]),
+    ...(pl.repos && (pl.repos.multi || suggestedCount()) ? [['repos', 'Repositories' + (suggestedCount() ? ` (${suggestedCount()})` : ''), 'Project repositories']] : []),
+    [ENV_GATE, 'Test env' + (envGate && envGate.ok ? ' ✓' : ''), 'TEST-ENVIRONMENT.md'],
+  ];
+}
+
+function SidePanel({ showTabs = true }) {
+  const d = pl.data, docs = d.docs || {};
+  const gates = d.gates;
+  const filled = DOCS.filter(([k]) => k !== 'environment' && typeof docs[k] === 'string' && docs[k].trim());
+  const tabs = planTabsFor(d);
   const cur = tabs.find(([k]) => k === pl.tab) || tabs[0];
   const pick = (k) => { pl.tab = k; renderAll(); };
   const onKey = (e) => {
@@ -986,9 +996,9 @@ function SidePanel() {
     const b = document.getElementById('plan-tab-' + tabs[j][0]); if (b) b.focus();
   };
   return html`<aside class="plan-col plan-docs" aria-label="Plan status and documents">
-    <div class="plan-h"><div class="seg" role="tablist" aria-label="Plan" onKeyDown=${onKey}>${tabs.map(([k, label, title]) => html`<button key=${k} type="button" role="tab"
+    ${showTabs ? html`<div class="plan-h"><div class="seg" role="tablist" aria-label="Plan" onKeyDown=${onKey}>${tabs.map(([k, label, title]) => html`<button key=${k} type="button" role="tab"
       id=${'plan-tab-' + k} class="seg-btn" aria-selected=${String(cur[0] === k)} aria-controls="plan-doc" tabIndex=${cur[0] === k ? 0 : -1} title=${title}
-      onClick=${() => pick(k)}>${label}</button>`)}</div></div>
+      onClick=${() => pick(k)}>${label}</button>`)}</div></div>` : null}
     <div class="plan-scroll" id="plan-doc" role="tabpanel" aria-labelledby=${'plan-tab-' + cur[0]}>
       ${cur[0] === 'checklist' ? html`<${ChecklistView} gates=${gates} filled=${filled} />`
         : cur[0] === 'codebase' ? html`<${CodebaseTab} d=${d} />`
@@ -1013,27 +1023,28 @@ export function PlanningScreen() {
   }, []);
   const d = pl.data, stage1 = d && (failingPrereqs().length > 0 || installerHeld());
   const view = pl.view || 'chat';
-  const setView = (v, tab) => { pl.view = v; if (tab) pl.tab = tab; renderAll(); };
-  const gates = list(d && d.gates);
-  const okCount = gates.filter((g) => g.ok || g.optional).length;
+  const tabs = d ? planTabsFor(d) : [];
+  const activeTab = (tabs.find(([k]) => k === pl.tab) || tabs[0] || ['checklist'])[0];
+  const goTab = (k) => { pl.view = 'plan'; pl.tab = k; renderAll(); };
   return html`<div class="plan">
     ${!d ? html`<${Notice} />` : stage1 ? html`<${Prerequisites} d=${d} />`
-      : html`<div class="plan-switcher" role="toolbar" aria-label="Planning view">
-          <div class="st-seg" role="tablist" aria-label="View mode">
-            <button type="button" role="tab" aria-selected=${String(view === 'chat')} class=${'st-seg-opt' + (view === 'chat' ? ' is-on' : '')} onClick=${() => setView('chat')}>Chat</button>
-            <button type="button" role="tab" aria-selected=${String(view === 'plan')} class=${'st-seg-opt' + (view === 'plan' ? ' is-on' : '')} onClick=${() => setView('plan')}>
-              Plan & Specs ${gates.length ? `(${okCount}/${gates.length})` : ''}</button>
-            <button type="button" role="tab" aria-selected=${String(view === 'split')} class=${'st-seg-opt' + (view === 'split' ? ' is-on' : '')} onClick=${() => setView('split')}>Split</button>
+      : html`<nav class="plan-nav" aria-label="Planning navigation">
+          <div class="plan-nav-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected=${String(view === 'chat')} class=${'plan-nav-tab' + (view === 'chat' ? ' is-on' : '')}
+              onClick=${() => { pl.view = 'chat'; renderAll(); }}>Chat</button>
+            ${tabs.map(([k, label, title]) => html`<button key=${k} type="button" role="tab" id=${'plan-tab-' + k} title=${title}
+              aria-selected=${String(view === 'plan' && activeTab === k)}
+              class=${'plan-nav-tab' + (view === 'plan' && activeTab === k ? ' is-on' : '')}
+              onClick=${() => goTab(k)}>${label}</button>`)}
           </div>
-          ${view === 'chat' ? html`<div class="plan-quick-links">
-            <button type="button" class="sk-pill" onClick=${() => setView('plan', 'checklist')}>Checklist ${gates.length ? `${okCount}/${gates.length}` : ''}</button>
-            <button type="button" class="sk-pill" onClick=${() => setView('plan', 'roadmap')}>Roadmap</button>
-            <button type="button" class="sk-pill" onClick=${() => setView('plan', 'flows')}>Flows</button>
-            <button type="button" class="sk-pill" onClick=${() => setView('plan', ENV_GATE)}>Test env</button>
-          </div>` : view === 'plan' ? html`<button type="button" class="btn btn-sm btn-ghost" onClick=${() => setView('chat')}>← Back to chat</button>` : null}
-        </div>
+          <button type="button" class=${'plan-nav-split' + (view === 'split' ? ' is-on' : '')} title="Toggle side-by-side split view"
+            aria-pressed=${String(view === 'split')} onClick=${() => { pl.view = view === 'split' ? 'chat' : 'split'; renderAll(); }}>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M8 2.5v11"/></svg>
+            <span>Split</span>
+          </button>
+        </nav>
         <div class=${'plan-grid is-view-' + view}>
-          ${view !== 'chat' ? html`<${SidePanel} />` : null}
+          ${view !== 'chat' ? html`<${SidePanel} showTabs=${view === 'split'} />` : null}
           ${view !== 'plan' ? html`<${ChatCol} />` : null}
         </div>`}
   </div>`;

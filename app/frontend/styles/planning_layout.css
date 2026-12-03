@@ -39,9 +39,35 @@
 .plan-access-h{margin:10px 0 4px;font-size:13px;}
 .plan-access-mcp{list-style:none;margin:0 0 8px;padding:0;font-size:12px;display:flex;flex-direction:column;gap:3px;}
 
-/* ---------- Antigravity-style chat & internal UI polish ---------- */
-.plan-switcher{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 var(--plan-inset) 10px;padding:0;}
-.plan-quick-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+/* ---------- Claude / Antigravity-style single underline navigation & typography ---------- */
+.plan-nav{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:min(820px,calc(100% - 32px));margin:0 auto 6px;padding:0;border-bottom:1px solid var(--line);
+}
+.plan-nav-tabs{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0;}
+.plan-nav-tabs::-webkit-scrollbar{display:none;}
+.plan-nav-tab{
+  position:relative;flex:none;border:0!important;border-radius:0!important;background:transparent!important;
+  padding:9px 12px 10px!important;font:500 13px var(--sans)!important;color:var(--fg2)!important;cursor:pointer;white-space:nowrap;
+  transition:color .12s;
+}
+.plan-nav-tab:hover{color:var(--fg)!important;}
+.plan-nav-tab.is-on{color:var(--fg)!important;font-weight:600!important;}
+.plan-nav-tab.is-on::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;border-radius:2px 2px 0 0;background:var(--fg);}
+.plan-nav-split{
+  flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;margin-bottom:4px;
+  border:0;border-radius:8px;background:transparent;color:var(--fg2);font:500 12px var(--sans);cursor:pointer;
+}
+.plan-nav-split:hover{background:var(--fill);color:var(--fg);}
+.plan-nav-split.is-on{background:var(--fill2);color:var(--fg);}
+#app[data-mode="planning"] .plan-title{font-family:var(--sans)!important;font-size:14px;font-weight:600;text-transform:none!important;letter-spacing:-.01em;color:var(--fg);}
+#app[data-mode="planning"] .plan-code-pick{background:transparent!important;border:0!important;padding:0!important;gap:4px;margin:8px 0 12px;}
+#app[data-mode="planning"] .plan-code-pick .seg-btn{
+  border:0!important;border-radius:8px!important;padding:5px 11px!important;font:500 12.5px var(--sans)!important;
+  color:var(--fg2)!important;background:transparent!important;outline:none;
+}
+#app[data-mode="planning"] .plan-code-pick .seg-btn:hover{background:var(--fill)!important;color:var(--fg)!important;}
+#app[data-mode="planning"] .plan-code-pick .seg-btn[aria-selected="true"]{background:var(--fill2)!important;color:var(--fg)!important;font-weight:600!important;box-shadow:none!important;}
 #app[data-mode="planning"] .plan-grid{gap:20px;min-height:0;overflow:hidden;}
 #app[data-mode="planning"] .plan-grid.is-view-chat,
 #app[data-mode="planning"] .plan-grid.is-view-plan{display:flex;justify-content:center;min-height:0;overflow:hidden;}

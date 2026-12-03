@@ -2,8 +2,8 @@
    the source of truth; the legacy names used by the older stylesheets are REMAPPED below so every screen follows the theme.
    No webfonts: system stacks only (the app makes no external request). */
 :root{
-  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif;
-  --mono:"SF Mono","JetBrains Mono",ui-monospace,Consolas,monospace;
+  --sans:"Segoe UI Variable Text","Segoe UI Variable",Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  --mono:"Cascadia Code","Cascadia Mono","JetBrains Mono","SF Mono",ui-monospace,Consolas,monospace;
   --r-sm:6px; --r-md:8px; --r-lg:12px; --r-pill:999px;
   --side-w:248px; --side-w-icons:56px; --head-h:52px;
 }
@@ -48,5 +48,5 @@
   --shadow:rgba(0,0,0,.5); --scrim:rgba(10,10,12,.7); --hover-wash:rgba(255,255,255,.03); --hover-wash2:rgba(255,255,255,.06);
 }
 
-html,body{font-family:var(--sans);-webkit-font-smoothing:antialiased;}
+html,body{font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;}
