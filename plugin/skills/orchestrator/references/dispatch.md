@@ -67,7 +67,7 @@ When building the roadmap (Phase 2, and in the `Plan` agent's prompt):
 4. Tell the user, when presenting the roadmap, **how many features can move together** and suggest `--wave` (2 or 3). Features with `regression=` and `isolation=worktree` move alone in the wave.
 5. A collision that cannot be avoided only slows the loop down. **Do not propose a worktree per feature or multiple script runs** by default: in headless there is a single worktree, the engine's, and the manual join is a cost that is only justified after seeing the bottleneck on a real project.
 
-**When to reconsider lanes** (several worktrees, one loop run per lane, join in chat at the end): only if, on a real project, folder collision cannot be avoided **and** the total loop time gets too long because of the queue. That requires `--lane` in `harness loop`, a `lane=` field in the ROADMAP, merging of `ROADMAP/STATE/LOOP.json` per lane and a port rule (the `verifier-flow` kills the process on the port; two lanes with E2E at the same time knock each other down). None of that exists today: propose it to the user, do not assume it.
+**When to reconsider lanes** (several worktrees, one loop run per lane, join in chat at the end): only if, on a real project, folder collision cannot be avoided **and** the total loop time gets too long because of the queue. That requires `--lane` in `harness loop`, a `lane=` field in the ROADMAP, merging of `ROADMAP/HANDOFF/LOOP.json` per lane and a port rule (the `verifier-flow` kills the process on the port; two lanes with E2E at the same time knock each other down). None of that exists today: propose it to the user, do not assume it.
 
 ## Worktree protocol
 
@@ -84,7 +84,7 @@ When the orchestrator decides to create a worktree, it **warns the user before c
 9. Clean merge: `git worktree remove ../<repo>-worktree-<slug>` and delete the temporary branch.
 10. After deleting any worktree (including the `*-worktree-loop` at the end of the loop, or through the panel's `clean_worktrees` action): in the original repo, check out the integration branch and pull, so the next work starts from the merged code.
 
-**When to join:** the merge happens **right after the feature's verification and commit**, into the branch the user was on (in the headless loop, the loop branch), before the next wave and always before `--e2e`: E2E needs everything together, and the next feature may depend on the code. At the end of the loop the single branch is the final one; no surplus worktree is left (step 9 removes each one as soon as the merge closes, and `STATE.md` lists the live ones). **In headless there is no worktree** (it is the engine's): a feature with `isolation=worktree` there runs alone in the wave, in series.
+**When to join:** the merge happens **right after the feature's verification and commit**, into the branch the user was on (in the headless loop, the loop branch), before the next wave and always before `--e2e`: E2E needs everything together, and the next feature may depend on the code. At the end of the loop the single branch is the final one; no surplus worktree is left (step 9 removes each one as soon as the merge closes, and `HANDOFF.md` lists the live ones). **In headless there is no worktree** (it is the engine's): a feature with `isolation=worktree` there runs alone in the wave, in series.
 
 Cost to remember before choosing a worktree: dependencies must be installed in the new tree (expensive in a monorepo), and dev-server ports collide if something comes up. If the path collision is small, serial usually comes out cheaper.
 

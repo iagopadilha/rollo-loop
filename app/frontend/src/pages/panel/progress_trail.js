@@ -112,7 +112,7 @@ export async function initializeStructure() {
   openDialog({
     title: 'Initialize the .specs structure',
     content: [
-      html`<p class="dlg-text">${'Creates .specs/project (PROJECT.md with the context for the subagents, an empty ROADMAP.md, STATE.md, FLOWS.md, RULES.md, TEST-ENVIRONMENT.md and .env.test), .specs/features and the loop folder, adds .specs/ to .gitignore and writes a generated "How to run" block in CLAUDE.md (https profile first). Never overwrites a file that already exists.'}</p>`,
+      html`<p class="dlg-text">${'Creates .specs/project (PROJECT.md with the context for the subagents, an empty ROADMAP.md, HANDOFF.md, DECISIONS.md, FLOWS.md, RULES.md, TEST-ENVIRONMENT.md and .env.test), .specs/features and the loop folder, adds .specs/ to .gitignore and writes a generated "How to run" block in CLAUDE.md (https profile first). Never overwrites a file that already exists.'}</p>`,
       field.node,
     ],
     actions: [

@@ -27,14 +27,15 @@ const FILE_LABELS = {
   'spec.md': 'Spec — what the feature must do', 'design.md': 'Design — how it is built', 'tasks.md': 'Tasks — the steps',
   'contract.md': 'Contract — what the other side can rely on', 'FLOWS.md': 'Flows — what must keep working',
   'PROJECT.md': 'Project — what is being built', 'ROADMAP.md': 'Roadmap — the plan in stages', 'RULES.md': 'Rules — the limits',
-  'STATE.md': 'State — the memory of the loop', 'TEST-ENVIRONMENT.md': 'Test environment — where tests may run',
+  'HANDOFF.md': 'Handoff — where the loop is now', 'DECISIONS.md': 'Decisions — what was decided and why',
+  'STATE.md': 'State — the memory of the loop (old file)', 'TEST-ENVIRONMENT.md': 'Test environment — where tests may run',
   'VALIDATE.md': 'AI decisions — what the AI chose alone', 'ANSWERS.md': 'Answers — what you decided',
   'STACK.md': 'Stack — languages and frameworks', 'ARCHITECTURE.md': 'Architecture — layers and data flow', 'CONVENTIONS.md': 'Conventions — naming and style',
   'STRUCTURE.md': 'Structure — where code lives', 'TESTING.md': 'Testing — how tests run', 'INTEGRATIONS.md': 'Integrations — what the code talks to',
   'CONCERNS.md': 'Concerns — debt and risks', 'SYSTEM.md': 'System — how the subprojects fit together',
 };
 const FEATURE_FILE_ORDER = ['spec.md', 'design.md', 'tasks.md', 'contract.md'];
-const PROJECT_FILE_ORDER = ['PROJECT.md', 'ROADMAP.md', 'FLOWS.md', 'RULES.md', 'STATE.md', 'TEST-ENVIRONMENT.md', 'VALIDATE.md', 'ANSWERS.md'];
+const PROJECT_FILE_ORDER = ['PROJECT.md', 'ROADMAP.md', 'FLOWS.md', 'RULES.md', 'DECISIONS.md', 'HANDOFF.md', 'STATE.md', 'TEST-ENVIRONMENT.md', 'VALIDATE.md', 'ANSWERS.md'];
 const PLAIN_STATUS = {
   pending: 'waiting its turn', speccing: 'spec being written', specced: 'spec written', approved: 'ready to build',
   building: 'being built', verified: 'done', blocked: 'needs attention',
@@ -117,7 +118,7 @@ function planSection(roadmap, specs, liveStatus, titleOf) {
   return stages;
 }
 
-/** Project files (PROJECT, ROADMAP, FLOWS, RULES, STATE, TEST-ENVIRONMENT, then the decisions and answers of the loop folder). */
+/** Project files (PROJECT, ROADMAP, FLOWS, RULES, DECISIONS, HANDOFF, TEST-ENVIRONMENT, then the decisions and answers of the loop folder). */
 function projectSection(specs) {
   const items = [...list(specs && specs.project), ...list(specs && specs.loop).filter((item) => /^(VALIDATE|ANSWERS)\.md$/i.test(item.name || baseName(item.path)))];
   return items.map((item) => fileNode(item, 'specs')).sort((a, b) => rank(PROJECT_FILE_ORDER, a.name) - rank(PROJECT_FILE_ORDER, b.name));

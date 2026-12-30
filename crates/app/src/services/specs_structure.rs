@@ -18,7 +18,7 @@ pub const CONFORMANCE_VALUES: [&str; 2] = ["STANDARD", "LEGACY"];
 static CONFORMANCE_LINE_PATTERN: LazyLock<Re> = LazyLock::new(|| Re::new(r"(?m)^Conformance:\s*(STANDARD|LEGACY)")); // the same check as `loop --check`
 /// `.specs/codebase` is no longer created (the map lives in docs/codebase); old projects keep theirs.
 const STRUCTURE_FOLDERS: [&str; 2] = ["project", "features"];
-const PROJECT_TEMPLATE_FILES: [&str; 4] = ["PROJECT.md", "ROADMAP.md", "STATE.md", "FLOWS.md"];
+const PROJECT_TEMPLATE_FILES: [&str; 5] = ["PROJECT.md", "ROADMAP.md", loop_state::HANDOFF_NAME, loop_state::DECISIONS_NAME, "FLOWS.md"];
 pub const RULES_FILE_NAME: &str = "RULES.md";
 pub const TEST_ENVIRONMENT_FILE_NAME: &str = "TEST-ENVIRONMENT.md";
 const RULES_TEMPLATE_NAME: &str = "PROJECT_RULES.md";
@@ -73,6 +73,11 @@ fn folder_key(project_dir: &str) -> String {
 
 fn today() -> String {
     loop_io::now_iso()[..10].to_string()
+}
+
+/// A project that still has the old `STATE.md` keeps it until the orchestrator splits it: an empty `HANDOFF.md` next to it would hide its content.
+fn is_covered_by_legacy_state(project_specs_dir: &Path, name: &str) -> bool {
+    [loop_state::HANDOFF_NAME, loop_state::DECISIONS_NAME].contains(&name) && project_specs_dir.join(loop_state::LEGACY_STATE_NAME).is_file()
 }
 
 fn separator_for(text: Option<&str>) -> &'static str {
@@ -130,7 +135,8 @@ impl SpecsStructureService<'_> {
         let specs_dir = Path::new(project_dir).join(".specs");
         let mut missing: Vec<String> = STRUCTURE_FOLDERS.iter().filter(|n| !specs_dir.join(n).is_dir()).map(|n| format!("{n}/")).collect();
         for name in PROJECT_TEMPLATE_FILES.iter().chain([&RULES_FILE_NAME]) {
-            if !specs_dir.join("project").join(name).is_file() {
+            let project_specs_dir = specs_dir.join("project");
+            if !project_specs_dir.join(name).is_file() && !is_covered_by_legacy_state(&project_specs_dir, name) {
                 missing.push(format!("project/{name}"));
             }
         }
@@ -167,7 +173,11 @@ impl SpecsStructureService<'_> {
             let _ = std::fs::create_dir_all(&path);
             created.push(format!("{}/", Self::relative_to_project(project_dir, &path)));
         }
+        let project_specs_dir = Path::new(project_dir).join(".specs").join("project");
         for (path, content) in self.build_template_files(project_dir, &name) {
+            if !path.is_file() && is_covered_by_legacy_state(&project_specs_dir, &path.file_name().unwrap_or_default().to_string_lossy()) {
+                continue;
+            }
             let relative = Self::relative_to_project(project_dir, &path);
             if self.app.specs.create_file_if_missing(&path, &content).unwrap_or(false) {
                 created.push(relative)
@@ -386,6 +396,23 @@ mod tests {
         let built = build_rules_without_examples(block);
         assert_eq!(built, format!("# Rules\n\n| ID | Rule |\n|----|------|\n{EXAMPLE_RULE_COMMENT}\n"));
         assert!(ignores_specs("node_modules\n /.specs/*\n") && !ignores_specs(".specs/foo\n"));
+    }
+
+    #[test]
+    fn a_legacy_state_file_is_not_hidden_by_an_empty_handoff() {
+        let dir = tempfile::tempdir().unwrap();
+        let app = app_with_templates(dir.path());
+        let project = dir.path().join("proj");
+        let specs = project.join(".specs/project");
+        std::fs::create_dir_all(&specs).unwrap();
+        std::fs::write(specs.join("STATE.md"), "# State\n").unwrap();
+        let folder = project.display().to_string();
+        app.specs_structure().initialize_structure(&folder, None, "Proj").unwrap();
+        assert!(!specs.join("HANDOFF.md").exists() && !specs.join("DECISIONS.md").exists());
+        assert_eq!(app.specs_structure().check_structure(&folder)["missing"], json!([]));
+        std::fs::remove_file(specs.join("STATE.md")).unwrap();
+        app.specs_structure().initialize_structure(&folder, None, "Proj").unwrap();
+        assert!(specs.join("HANDOFF.md").is_file() && specs.join("DECISIONS.md").is_file());
     }
 
     #[test]

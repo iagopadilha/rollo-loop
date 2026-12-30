@@ -5,6 +5,8 @@ All notable changes are listed here, newest first. The format follows Keep a Cha
 ## [Unreleased]
 
 ### Changed
+- `STATE.md` became two files: `HANDOFF.md` (where the loop is and what the next turn needs, overwritten at every checkpoint) and `DECISIONS.md` (what the project decided and why, permanent). A project that still has `STATE.md` keeps working: the engine reads it while there is no `HANDOFF.md`, and the orchestrator splits it on its first state write. A rewind never deletes `DECISIONS.md`, and Reset specs keeps it.
+- The orchestrator's `SKILL.md` went from about 19k to 8k tokens: each phase, the headless rules, the failure policy, the guard and the panel have their own file in `references/`, read when needed. The rules did not change.
 - Support for the `cc` account-wrapper command was removed: no default, no account-picker parsing and no per-account usage key; the generic fallback commands (`--claude-fallback`, `claude_fallback_binaries`) stay.
 - The companion toolkit is now **Craft Dev Toolkit** (`iagopadilha/craft-dev-toolkit`, plugin id `craft-dev-toolkit`); an install under the old id `claude-craft-kit` is still found, and a sibling clone is looked for under both folder names.
 - Security reports go through GitHub private vulnerability reporting instead of an e-mail address.

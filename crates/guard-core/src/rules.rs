@@ -282,7 +282,7 @@ ci!(
 );
 ci!(
     STATE_FILE,
-    r"\.specs[\\/]project[\\/](ROADMAP\.md|FLOWS\.md|STATE\.md|RULES\.md|phases[\\/]|archive[\\/]|loop(?:[\\/]|\n?\z)|VALIDATE\.md|DEPENDENCIES\.md|GRAPH\.md|ANSWERS\.md|NOTICE\.txt|rules\.tests\.json|SCOPE\.json|LOOP\.json|LOOP\.lock|PERMISSIONS\.json|ROADMAP-APPROVED\.json|delivery\.json|REPOS\.json)"
+    r"\.specs[\\/]project[\\/](ROADMAP\.md|FLOWS\.md|HANDOFF\.md|DECISIONS\.md|STATE\.md|RULES\.md|phases[\\/]|archive[\\/]|loop(?:[\\/]|\n?\z)|VALIDATE\.md|DEPENDENCIES\.md|GRAPH\.md|ANSWERS\.md|NOTICE\.txt|rules\.tests\.json|SCOPE\.json|LOOP\.json|LOOP\.lock|PERMISSIONS\.json|ROADMAP-APPROVED\.json|delivery\.json|REPOS\.json)"
 );
 ci!(APPROVAL_FILE, r"\.specs[\\/]project[\\/](?:loop[\\/](?:json[\\/])?)?ROADMAP-APPROVED\.json");
 ci!(
@@ -475,6 +475,8 @@ mod tests {
         assert!(SECRET_HINT.is_match("C:\\Users\\x\\.ssh\\id_rsa"));
         assert!(!SECRET_HINT.is_match("~/.ssh/config.example"));
         assert!(STATE_FILE.is_match(".specs/project/loop/json/LOOP.json"));
+        assert!(STATE_FILE.is_match(".specs/project/HANDOFF.md") && STATE_FILE.is_match(".specs/project/DECISIONS.md"));
+        assert!(!STATE_FILE.is_match(".specs/features/a-api/HANDOFF.md"));
         assert!(PANEL_TRIGGER_RE.is_match("curl http://localhost:47801/p/abc/api/loop/start"));
         assert!(STATE_SCRIPT_RE.is_match("harness rules write x"));
         assert!(STATE_SCRIPT_RE.is_match("python harness.py audit --apply"));

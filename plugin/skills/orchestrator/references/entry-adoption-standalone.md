@@ -8,14 +8,14 @@ Usage flow: **the user decides, the loop executes.** Context, `Conformance:`, ro
 1. Ask only what is missing: `--wave` (default 3), `--e2e` (validate the flow at the end?), `--setup` (Node projects only: `npm ci`). Pushing the feature branch + PR to the integration branch on completion **is already the default** (`--no-push` turns it off). Also confirm that the repo has a `.gitignore` with `bin/`, `obj/`, `node_modules/` (without it the build would dirty the worktree and the loop would stop with "dirty tree"; `--check` warns). The roadmap must be approved in the panel (`ROADMAP-APPROVED.json`), and, if a feature has `regression=yes` or the loop uses `--e2e`, `.specs/project/TEST-ENVIRONMENT.md` must be filled in (no `FILL_IN`; `SKILL.md`, Phase 2b): the preflight refuses either otherwise.
 2. Run `harness check <repo-root> [flags]` and show the result (or ask the user to press the panel's Check button). Fix the `PROBLEM`s that are yours (e.g. saving `Conformance:`); relay the `WARNING`s.
 3. Hand over the final command on one line, `harness loop <repo-root> [flags]` (the same flags `check` printed), open the panel (`harness serve --project <repo-root>` in the background) with the link in one line, and say: run it in a **separate terminal**, outside this conversation, or press Start loop in the panel; it stops and notifies on its own, and the summary goes to the app's output folder (`output_dir`, default `~/Downloads`). Uncommitted changes in the repo do not go to the worktree: commit first.
-4. Write to `STATE.md`: `autopilot`, and that the next step is the loop. After that the source of truth for state becomes the worktree `../<project>-worktree-loop`; to resume a decision, the user opens Claude **inside it** (or answers in the panel).
+4. Write to `HANDOFF.md`: `autopilot`, and that the next step is the loop. After that the source of truth for state becomes the worktree `../<project>-worktree-loop`; to resume a decision, the user opens Claude **inside it** (or answers in the panel).
 Do not run the loop (`harness loop`) on your own inside this conversation (only `harness check`): the loop is the user's, in another terminal or in the panel. Hard rule, it holds even with a generic go-ahead ("ok", "go"): only the user launches it, unless they explicitly ask you to run it ("run the loop"); in that case follow the **chat mode** of `SKILL.md` (Hard rules: `check`, warning about the limits, launch in the background, no following). Full guide: `docs/HOW_TO_USE.md`.
 
 ## Adopting ready-made material
 
 A spec that already exists on disk **is not rewritten**. The loop adopts what it finds and only creates what is missing. This is the default rule, not an optional mode.
 
-**Scan (part of Phase 0).** Besides reading `PROJECT.md`, `ROADMAP.md` and `STATE.md`, list `.specs/features/*/`. Every folder with `spec.md` is ready-made material. Do not read the content of the specs at this point — only the paths and the matching ROADMAP line.
+**Scan (part of Phase 0).** Besides reading `PROJECT.md`, `ROADMAP.md`, `HANDOFF.md` and `DECISIONS.md`, list `.specs/features/*/`. Every folder with `spec.md` is ready-made material. Do not read the content of the specs at this point — only the paths and the matching ROADMAP line.
 
 **Reconciliation with the ROADMAP**, done by the orchestrator before any dispatch:
 
@@ -26,7 +26,7 @@ A spec that already exists on disk **is not rewritten**. The loop adopts what it
 | Line at `specced` or above | Leave as is. |
 | Line in the ROADMAP, folder empty or nonexistent | Stays `pending`: it is the normal Phase 3. |
 
-If `scope`, `kind` or `paths` could not be taken from the spec, write `scope=Medium` and the reason in `STATE.md`. Erring toward Medium makes the gate run, which is the cheap side.
+If `scope`, `kind` or `paths` could not be taken from the spec, write `scope=Medium` and the reason in `HANDOFF.md`. Erring toward Medium makes the gate run, which is the cheap side.
 
 **An adopted spec always goes through the gate.** Phase 4 reads the field `origin=adopted` and runs even with `scope=Small`. The `Small` exemption only applies to a spec this loop saw being born; outside material does not have that provenance.
 
@@ -38,7 +38,7 @@ If `scope`, `kind` or `paths` could not be taken from the spec, write `scope=Med
 
 The ready-made material decides where the loop enters. Classify before dispatching anything:
 
-**Standalone feature** — one feature folder, one coherent scope, `PATHS` from a single area. Then: skip Phases 1, 2 and 3 and enter directly at Phase 4 with that feature. Do not generate a roadmap and do not ask for roadmap approval — mandatory stop 7 does not apply here. Record in `STATE.md` that the loop ran in standalone feature mode, with the path of the adopted spec.
+**Standalone feature** — one feature folder, one coherent scope, `PATHS` from a single area. Then: skip Phases 1, 2 and 3 and enter directly at Phase 4 with that feature. Do not generate a roadmap and do not ask for roadmap approval — mandatory stop 7 does not apply here. Record in `HANDOFF.md` that the loop ran in standalone feature mode, with the path of the adopted spec.
 
 **Roadmap format** — several features, stages, phases, milestones, or more than one folder in `.specs/features/`. Then: follow the normal flow from Phase 2, but **derive the `ROADMAP.md` from the existing material instead of dispatching the `Plan` agent**. Features that already have `spec.md` are born `specced`; those the material only mentions are born `pending` and go through Phase 3. Present the roadmap and wait for approval, as always.
 

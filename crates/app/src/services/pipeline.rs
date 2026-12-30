@@ -373,13 +373,13 @@ impl PipelineService<'_> {
         loop_state::parse_roadmap(&self.app.loop_files.read_snapshot_roadmap(Some(snapshot))).0
     }
 
-    /// Short commit of a feature that became verified: the ROADMAP `commit=` field, else `<slug> ... commit <sha>` in the snapshot's STATE.md.
+    /// Short commit of a feature that became verified: the ROADMAP `commit=` field, else `<slug> ... commit <sha>` in the snapshot's handoff.
     fn read_snapshot_commit(&self, snapshot: &Map<String, Value>, slug: &str, fields: &loop_state::Fields) -> Option<String> {
         if let Some(commit) = fields.get("commit").filter(|c| !c.is_empty()) {
             return Some(commit.chars().take(SHORT_COMMIT_LENGTH).collect());
         }
         let dir = snapshot.get("dir").and_then(Value::as_str).unwrap_or("");
-        let state_text = self.app.loop_files.read_cached_text(&Path::new(dir).join("STATE.md"));
+        let state_text = self.app.loop_files.read_cached_text(&loop_state::handoff_in(Path::new(dir)));
         for line in splitlines(&state_text) {
             if let Some(found) = COMMIT_IN_STATE.search(line) {
                 if line.contains(slug) {

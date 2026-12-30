@@ -3,7 +3,7 @@
 An **always-read** file: it does not depend on phase, stage or feature, and it survives compaction and a new conversation, because the
 project's `CLAUDE.md` imports it with `@.specs/project/RULES.md` (Claude Code loads CLAUDE.md in every session).
 Only the **application's limits** live here: what never/always holds. History, stage decisions and progress live in
-`STATE.md` and in `phases/`, not here.
+`HANDOFF.md`, `DECISIONS.md` and `phases/`, not here.
 
 **Who writes:** with `/orchestrator` running, **only the orchestrator** (the guard blocks subagents). Without the loop (standalone
 use of `tlc-spec-driven`), the main agent. In any case **only with an explicit statement from the user**; never by

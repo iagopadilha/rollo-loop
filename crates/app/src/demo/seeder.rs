@@ -3,8 +3,8 @@
 //! Also resets the story (for `--loop`): back to the scaffold commit and the same seeded turns.
 
 use super::catalog::{
-    build_turn_plans, permissions, FEATURES, GOAL, LOOP_BRANCH, MAX_COST_USD, PROJECT_NAME, PROJECT_TEXT, RULES_TEXT, SCAFFOLD_BRANCH, SCAFFOLD_FOLDERS, SEEDED_ANSWER,
-    SEEDED_QUESTION, SEEDED_TURNS, STATE_HEADER, TURN_TIMEOUT_MINUTES, VALIDATE_LINES, WAVE,
+    build_turn_plans, permissions, FEATURES, GOAL, HANDOFF_HEADER, LOOP_BRANCH, MAX_COST_USD, PROJECT_NAME, PROJECT_TEXT, RULES_TEXT, SCAFFOLD_BRANCH, SCAFFOLD_FOLDERS,
+    SEEDED_ANSWER, SEEDED_QUESTION, SEEDED_TURNS, TURN_TIMEOUT_MINUTES, VALIDATE_LINES, WAVE,
 };
 use super::player::{build_initial_meta, pending_features, render_roadmap, to_local_iso, AnswerProvider, DemoStoryPlayer};
 use super::workspace::{remove_file, remove_tree, write_json_atomically, write_text_atomically, DemoGitRepository, DemoWorkspace};
@@ -155,13 +155,13 @@ impl DemoProjectSeeder {
         Ok(())
     }
 
-    /// PROJECT, ROADMAP (all pending), STATE, RULES, PERMISSIONS, LOOP-CMD, meta, ANSWERS, the approval and the turn 0 snapshot.
+    /// PROJECT, ROADMAP (all pending), HANDOFF, RULES, PERMISSIONS, LOOP-CMD, meta, ANSWERS, the approval and the turn 0 snapshot.
     fn write_specs_baseline(&self, story_start: i64) -> Result<(), String> {
         let io = |e: std::io::Error| e.to_string();
         debug_assert_eq!(pending_features().len(), FEATURES.len());
         write_text_atomically(&self.project_file("PROJECT.md"), PROJECT_TEXT).map_err(io)?;
         write_text_atomically(&self.project_file("ROADMAP.md"), &render_roadmap(&pending_features())).map_err(io)?;
-        write_text_atomically(&self.project_file("STATE.md"), STATE_HEADER).map_err(io)?;
+        write_text_atomically(&self.project_file("HANDOFF.md"), HANDOFF_HEADER).map_err(io)?;
         write_text_atomically(&self.project_file("RULES.md"), RULES_TEXT).map_err(io)?;
         write_json_atomically(&loop_state::loop_path(&self.repo_dir, "PERMISSIONS.json"), &permissions()).map_err(io)?;
         write_json_atomically(&loop_state::loop_path(&self.repo_dir, "LOOP-CMD.json"), &build_loop_command(&self.repo_dir, &self.exe)).map_err(io)?;

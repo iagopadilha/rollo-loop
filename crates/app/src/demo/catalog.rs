@@ -195,7 +195,8 @@ invoices and receipts, plus a checkout screen for customers and a back-office da
 
 - Stack, architecture, conventions, structure, tests, integrations, concerns: `docs/codebase/` (read only the document the task needs; it is a guide, the code wins).
 - Limits and \"never X\": `RULES.md`.
-- Now/next, stage, open questions: `STATE.md`.
+- Now/next, stage, open questions: `HANDOFF.md`.
+- What was decided and why: `DECISIONS.md`.
 - Roadmap: `ROADMAP.md`.
 - Flows to validate: `FLOWS.md`.
 - Test credentials (names only): `TEST-ENVIRONMENT.md`.
@@ -212,7 +213,7 @@ pub fn permissions() -> Value {
     json!({"deny_path_regex": ["(^|/)migrations/"]})
 }
 
-pub const STATE_HEADER: &str = "# State
+pub const HANDOFF_HEADER: &str = "# Handoff
 
 Loop on branch `loop/acme-checkout`, wave 2, cost cap US$ 15.
 

@@ -392,7 +392,7 @@ impl<'a> Check<'a> {
                 target,
                 rules,
                 running_cwd.as_deref(),
-                "only the orchestrator writes ROADMAP/STATE/RULES/phases and the loop folder (via shell too)",
+                "only the orchestrator writes ROADMAP/HANDOFF/DECISIONS/RULES/phases and the loop folder (via shell too)",
             ));
             if has_rule(rules, "secrets") && secret_target_hit(g, target, running_cwd.as_deref(), specs.as_deref()) {
                 hits.push(hit("secrets", "write to a credential path"));
@@ -730,7 +730,12 @@ impl<'a> Check<'a> {
         if ["Write", "Edit", "MultiEdit", "NotebookEdit"].contains(&tool_name) {
             let target = input.get("file_path").filter(|v| truthy(v)).or_else(|| input.get("notebook_path").filter(|v| truthy(v))).map(value_text).unwrap_or_default();
             let (cwd, specs) = (self.cwd().map(String::from), self.specs().map(String::from));
-            hits.extend(self.protected_target_hits(&target, rules, cwd.as_deref(), "only the orchestrator writes ROADMAP/STATE/RULES/phases and the loop folder"));
+            hits.extend(self.protected_target_hits(
+                &target,
+                rules,
+                cwd.as_deref(),
+                "only the orchestrator writes ROADMAP/HANDOFF/DECISIONS/RULES/phases and the loop folder",
+            ));
             if has_rule(rules, "secrets") && secret_target_hit(g, &target, cwd.as_deref(), specs.as_deref()) {
                 hits.push(hit("secrets", "credential path"));
             }

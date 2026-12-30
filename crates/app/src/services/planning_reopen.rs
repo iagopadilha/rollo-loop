@@ -27,10 +27,12 @@ pub const NOT_REMOVABLE_CODE: &str = "worktree_not_removable";
 pub const REMOVE_FAILED_CODE: &str = "worktree_remove_failed";
 /// Copied whole from the worktree.
 const PLAN_TREES: [&str; 2] = [".specs/features", ".specs/project/phases"];
-const PLAN_FILES: [&str; 7] = [
+const PLAN_FILES: [&str; 9] = [
     ".specs/project/ROADMAP.md",
     ".specs/project/FLOWS.md",
-    ".specs/project/STATE.md",
+    ".specs/project/HANDOFF.md",
+    ".specs/project/DECISIONS.md",
+    ".specs/project/STATE.md", // old name of the two above
     ".specs/project/PROJECT.md",
     ".specs/project/RULES.md",
     ".specs/project/TEST-ENVIRONMENT.md",

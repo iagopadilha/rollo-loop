@@ -5,7 +5,7 @@ Refactoring an app or an area to the project's standard is not an ordinary featu
 ## When it applies
 
 - The user asks to "refactor", "bring it to standard", "bring the legacy code to standard", or the roadmap has `refactor-*` features.
-- **An explicit refactoring request changes the scope**, even in a `LEGACY` project: the minimal-edit rule stops applying **only inside that feature's `PATHS`**. Record in `STATE.md` the user's phrase that authorized it. Outside the `PATHS` nothing changes.
+- **An explicit refactoring request changes the scope**, even in a `LEGACY` project: the minimal-edit rule stops applying **only inside that feature's `PATHS`**. Record in `HANDOFF.md` the user's phrase that authorized it. Outside the `PATHS` nothing changes.
 - Without an explicit request, the usual `Conformance:` applies (STANDARD refactors only what it touched; LEGACY minimal edit).
 
 ## How it appears in the ROADMAP

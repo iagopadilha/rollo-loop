@@ -6,7 +6,7 @@ This file maps what the orchestrator and the loop already are, in graph terms, a
 
 | Graph concept | Here | Guarantee |
 |---|---|---|
-| Graph state (typed) | `ROADMAP.md` (one node per feature, `status=`), `LOOP.json`, `ANSWERS.md`, `RULES.md`; `STATE.md` is only the "now" in prose | **Code:** `harness state` validates grammar, enums, `tries`, `paths`, the `LOOP.json` schema |
+| Graph state (typed) | `ROADMAP.md` (one node per feature, `status=`), `LOOP.json`, `ANSWERS.md`, `RULES.md`; `HANDOFF.md` (the now) and `DECISIONS.md` (what was decided) are prose | **Code:** `harness state` validates grammar, enums, `tries`, `paths`, the `LOOP.json` schema |
 | Dependency edges between nodes | `deps=<slug>` on the ROADMAP line (the feature only runs with its deps `verified`) and `deps=dir:<folder>` (collision by shared imported folder) | **Code:** `harness state` validates existing slug, cycle, `building` with an open dep; `next`/`disjoint` apply it |
 | Scheduler | `harness state next [--wave N] [--headless]` returns the phase and the turn's features; `harness loop` passes them in `--phase/--ready/--stuck` | **Code** decides; the orchestrator executes |
 | Supervisor / router node | the orchestrator (chat or headless `claude -p`) | prompt + the script checks what it wrote |
@@ -35,7 +35,7 @@ Within a turn the orchestrator may **chain** several edges (e.g. `pending -> ver
 |---|---|---|
 | The same feature fails again and again (gate, executor, verifier, E2E) | `tries=` on the ROADMAP line; **2 failures = `blocked`** and **the loop pauses and notifies the user** (`--continue-on-blocked` turns off the pause); `tries>=2` outside `blocked` is a violation | `harness state` + `harness loop` |
 | Turn without progress | 10 turns without progress (default `--max-stall`) | `harness loop` |
-| State does not change | 2 turns with identical ROADMAP+STATE+HEAD = error | `harness loop` |
+| State does not change | 2 turns with identical ROADMAP+HANDOFF+HEAD = error | `harness loop` |
 | Stuck turn | `--timeout` (60 min) kills the process tree | `harness loop` |
 | Spend per turn | `--budget` (US$ 5) | `claude -p --max-budget-usd` |
 | Total spend | `--max-cost` (US$ 30, `0` turns it off) | `harness loop` |
@@ -48,7 +48,7 @@ Within a turn the orchestrator may **chain** several edges (e.g. `pending -> ver
 ## Fan-out rules (wave)
 1. Before dispatching 2+ executors: `harness state disjoint <root> slug1 slug2`. Exit 1 = conflict: reduce to 1 or use a worktree per feature (`dispatch.md`).
 2. Ceiling of 3 simultaneous (`dispatch.md`). Verification and commit: always serial.
-3. Only the orchestrator writes `ROADMAP.md` and `STATE.md` (fan-in with a single writer; there is no state merge to resolve).
+3. Only the orchestrator writes `ROADMAP.md`, `HANDOFF.md` and `DECISIONS.md` (fan-in with a single writer; there is no state merge to resolve).
 4. `SCOPE.json` holds each feature's paths; the guard blocks editing outside the **union** of the in-flight paths.
 
 ## Layers against improper push (strongest to weakest)
