@@ -1,6 +1,7 @@
 # Handoff
 
 **Updated:** {today}
+**Repository:** {project_name}
 **Now:** none (project created by Rollo Loop)
 
 <!-- Where the loop is now and what the next turn needs to know. Only the orchestrator writes it, and it is overwritten at every

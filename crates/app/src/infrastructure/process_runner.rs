@@ -141,12 +141,19 @@ mod tests {
         let runner = SystemProcesses;
         let pid = runner.spawn_detached(&argv(&["cmd", "/C", "echo started && ping -n 30 127.0.0.1 > nul"]), "", &log, &[]).unwrap();
         assert!(pid > 0);
-        std::thread::sleep(std::time::Duration::from_millis(600));
+        // a busy machine may take seconds to start or end a process: wait for the condition, not for a fixed time
+        let wait_until = |condition: &dyn Fn() -> bool| {
+            (0..100).any(|_| {
+                condition() || {
+                    std::thread::sleep(std::time::Duration::from_millis(100));
+                    false
+                }
+            })
+        };
+        assert!(wait_until(&|| std::fs::read_to_string(&log).is_ok_and(|text| text.contains("started"))));
         assert!(runner.is_alive(pid));
-        assert!(std::fs::read_to_string(&log).unwrap().contains("started"));
         runner.kill_tree(pid);
-        std::thread::sleep(std::time::Duration::from_millis(500));
-        assert!(!runner.is_alive(pid));
+        assert!(wait_until(&|| !runner.is_alive(pid)));
         assert!(!runner.is_alive(0) && !runner.is_alive(-4));
     }
 

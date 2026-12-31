@@ -4,7 +4,13 @@ All notable changes are listed here, newest first. The format follows Keep a Cha
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-30
+
+### Security
+- Updated `serde_json`, `lettre`, `url` and `cookie` to versions without the published RustSec advisories.
+
 ### Changed
+- `HANDOFF.md` names the repository, branch, commit and folder of the work.
 - `STATE.md` became two files: `HANDOFF.md` (where the loop is and what the next turn needs, overwritten at every checkpoint) and `DECISIONS.md` (what the project decided and why, permanent). A project that still has `STATE.md` keeps working: the engine reads it while there is no `HANDOFF.md`, and the orchestrator splits it on its first state write. A rewind never deletes `DECISIONS.md`, and Reset specs keeps it.
 - The orchestrator's `SKILL.md` went from about 19k to 8k tokens: each phase, the headless rules, the failure policy, the guard and the panel have their own file in `references/`, read when needed. The rules did not change.
 - Support for the `cc` account-wrapper command was removed: no default, no account-picker parsing and no per-account usage key; the generic fallback commands (`--claude-fallback`, `claude_fallback_binaries`) stay.
