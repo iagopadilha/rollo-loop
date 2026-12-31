@@ -71,7 +71,7 @@ Say it in plain words: "never edit anything under `infra/`". The satellite skill
 Blocking questions (the ones that change the answer) are asked together, in a batch. Non-blocking doubts go to `.specs/project/loop/VALIDATE.md` with the choice the loop made and how to revert it, and the work continues.
 
 ### 6. Hand-off
-When everything above is approved, **the orchestrator stops and gives you the command**, and the panel link. It never runs the loop for you inside the chat (unless you explicitly ask it to run the loop itself). It also writes `autopilot` and "next step is the loop" to `STATE.md`.
+When everything above is approved, **the orchestrator stops and gives you the command**, and the panel link. It never runs the loop for you inside the chat (unless you explicitly ask it to run the loop itself). It also writes `autopilot` and "next step is the loop" to `HANDOFF.md`.
 
 Press **Check** in the panel, or run the check in a **separate terminal**. It creates nothing and spends nothing:
 ```
@@ -99,7 +99,7 @@ Press **Start loop** in the panel, or run the printed command, and walk away. Th
 
 | Phase | Action |
 |---|---|
-| 0 Orient | read `RULES.md` first, then `ROADMAP.md`, `STATE.md`; apply any pending answer in `ANSWERS.md` |
+| 0 Orient | read `RULES.md` first, then `ROADMAP.md`, `HANDOFF.md`; apply any pending answer in `ANSWERS.md` |
 | 3 Specs | for each `pending` feature with no `spec.md`, dispatch ONE `spec-writer` per feature, all in parallel (up to `--wave`); each feature is its own lane and moves to its gate as soon as its own spec is back |
 | Dependency audit | skill `orchestrator-audit-dependencies` reads real imports and specs and flags a forgotten `deps=` before the wave starts |
 | 4 Gate | one `spec-reviewer` per feature (never one for several specs) on every `Medium`, `Large` or `Complex` spec. Result `APPROVED` or `BLOCKED` with the requirement IDs checked. A `Small` spec written by this loop skips the gate; an adopted spec never does |
@@ -107,7 +107,7 @@ Press **Start loop** in the panel, or run the printed command, and walk away. Th
 | 6 Verify | `harness verify` per feature, as soon as its executor is done, runs build, typecheck and lint as code and returns `PASS`, `FAIL` or `UNVERIFIED` (the `verifier` agent only when the toolkit is missing). This phase always runs |
 | 6a, 6b | optional: behaviour regression for refactors (`regression=baseline`) and, only with `--e2e`, flow validation with curl and a browser |
 | 7 Commit | only the orchestrator commits: one atomic Conventional Commit per verified feature |
-| 8 Checkpoint | when a stage is done: `phases/stage-NN.md` is written, `STATE.md` is emptied, a short report with the progress graph is produced |
+| 8 Checkpoint | when a stage is done: `phases/stage-NN.md` is written, `HANDOFF.md` is rewritten for the next stage, a short report with the progress graph is produced |
 
 A feature moves through `pending → speccing → specced → approved → building → verified`. Every transition is checked against the legal graph, and `verified` is only accepted if there is a new commit.
 
@@ -188,7 +188,8 @@ You get a summary file `loop-summary-<project>-<date>.md` in the app's output fo
    └─ project/
       ├─ ROADMAP.md                the index, one line per feature
       ├─ FLOWS.md                  the flow that proves each feature
-      ├─ STATE.md                  only the present
+      ├─ HANDOFF.md                where the loop is now
+      ├─ DECISIONS.md              what was decided and why
       ├─ RULES.md                  limits (imported by CLAUDE.md)
       ├─ TEST-ENVIRONMENT.md       how to test for real (credentials by key, test data)
       ├─ phases/stage-NN.md        one note per closed stage

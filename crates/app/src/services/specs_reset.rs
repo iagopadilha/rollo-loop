@@ -26,18 +26,20 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 /// MOVED to the trash (relative to the work dir). `.specs/project/loop` moves whole, except what is in the kept list below.
-const RESET_MOVED_PATHS: [&str; 7] = [
+const RESET_MOVED_PATHS: [&str; 8] = [
     ".specs/features",           // recreated empty
     ".specs/project/ROADMAP.md", // recreated from the template
     ".specs/project/FLOWS.md",   // recreated from the template
-    ".specs/project/STATE.md",   // recreated from the template
+    ".specs/project/HANDOFF.md", // recreated from the template
+    ".specs/project/STATE.md",   // old name of HANDOFF.md + DECISIONS.md
     ".specs/project/phases",
     ".specs/project/archive",
     ".specs/project/loop", // approval, answers, graph, turns, snapshots, chat, jobs, planning thread, logs, LOOP.json...
 ];
 /// KEPT, never touched (relative to the work dir). Paths that do not exist are simply left out of the response.
-const RESET_KEPT_PATHS: [&str; 9] = [
+const RESET_KEPT_PATHS: [&str; 10] = [
     ".specs/project/RULES.md",
+    ".specs/project/DECISIONS.md", // what the project decided outlives a plan
     ".specs/project/PROJECT.md",
     ".specs/project/TEST-ENVIRONMENT.md",
     ".specs/project/REPOS.json", // the repo list of a multi-repo project: a reset never forgets it
@@ -52,7 +54,7 @@ const RESET_KEPT_PATHS: [&str; 9] = [
 pub const KEPT_LOOP_FILE_NAMES: [&str; 4] = ["rules.tests.json", "PERMISSIONS.json", "SCOPE.json", "last-run.json"];
 /// Written by the app itself and deleted by it on shutdown: neither moved nor listed.
 const LEFT_ALONE_LOOP_FILE_NAMES: [&str; 1] = ["MONITOR.json"];
-const RECREATED_TEMPLATE_FILES: [&str; 3] = ["ROADMAP.md", "FLOWS.md", "STATE.md"];
+const RECREATED_TEMPLATE_FILES: [&str; 3] = ["ROADMAP.md", "FLOWS.md", "HANDOFF.md"];
 const FEATURES_RELATIVE_DIR: &str = ".specs/features";
 
 fn to_posix(path: &str) -> String {

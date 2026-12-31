@@ -766,6 +766,29 @@ pub fn state_file(work: &str, name: &str) -> PathBuf {
     }
 }
 
+/// Where the loop is now: overwritten at every checkpoint.
+pub const HANDOFF_NAME: &str = "HANDOFF.md";
+/// What the project decided and why: permanent.
+pub const DECISIONS_NAME: &str = "DECISIONS.md";
+/// The single file that held both before the split; still read while a project has no `HANDOFF.md`.
+pub const LEGACY_STATE_NAME: &str = "STATE.md";
+
+/// The handoff file of a folder (`.specs/project` or a snapshot): `HANDOFF.md`, or the old `STATE.md` when only that one exists.
+pub fn handoff_in(folder: &Path) -> PathBuf {
+    let current = folder.join(HANDOFF_NAME);
+    let legacy = folder.join(LEGACY_STATE_NAME);
+    if !current.is_file() && legacy.is_file() {
+        legacy
+    } else {
+        current
+    }
+}
+
+/// The handoff file of the project in `work` (see `handoff_in`).
+pub fn handoff_file(work: &str) -> PathBuf {
+    handoff_in(&Path::new(work).join(".specs").join("project"))
+}
+
 // ---------------------------------------------------------------- roadmap approval
 
 pub const APPROVAL_NAME: &str = "ROADMAP-APPROVED.json";
@@ -1068,7 +1091,7 @@ pub fn baseline_is_stale(work: &str, number: u64) -> bool {
 
 // ---------------------------------------------------------------- snapshots and rewind
 
-pub const STATE_FILES: [&str; 5] = ["ROADMAP.md", "STATE.md", "LOOP.json", "ANSWERS.md", "RULES.md"];
+pub const STATE_FILES: [&str; 7] = ["ROADMAP.md", HANDOFF_NAME, DECISIONS_NAME, LEGACY_STATE_NAME, "LOOP.json", "ANSWERS.md", "RULES.md"];
 
 pub fn snap_dir(work: &str, number: u64) -> PathBuf {
     loop_path(work, "snapshots").join(format!("{number:03}"))
@@ -1105,7 +1128,8 @@ pub fn load_snapshot(work: &str, number: u64) -> Option<Map<String, Value>> {
     Some(meta)
 }
 
-/// Restores the state files from snapshot `number` (deletes the ones that did not exist). The git reset is up to the caller.
+/// Restores the state files from snapshot `number` (deletes the ones that did not exist). `DECISIONS.md` is never deleted: a snapshot taken by
+/// an older version did not save it, so its absence there proves nothing. The git reset is up to the caller.
 pub fn restore(work: &str, number: u64) -> Option<Map<String, Value>> {
     let meta = load_snapshot(work, number)?;
     let dir = PathBuf::from(meta.get("dir").and_then(Value::as_str).unwrap_or(""));
@@ -1117,7 +1141,7 @@ pub fn restore(work: &str, number: u64) -> Option<Map<String, Value>> {
                 let _ = std::fs::create_dir_all(parent);
             }
             let _ = std::fs::copy(&source, &destination);
-        } else if destination.is_file() {
+        } else if destination.is_file() && name != DECISIONS_NAME {
             let _ = std::fs::remove_file(&destination);
         }
     }
@@ -1412,6 +1436,26 @@ mod tests {
         let g = graph(ROADMAP);
         assert!(g.starts_with("flowchart LR\n  pending[\"pending (2)<br/>c-ui<br/>d-ui\"]"));
         assert!(g.ends_with("pending & speccing & specced & approved & building -.2 failures.-> blocked"));
+    }
+
+    #[test]
+    fn the_handoff_falls_back_to_the_legacy_state_and_a_rewind_keeps_the_decisions() {
+        let dir = tempfile::tempdir().unwrap();
+        let work = dir.path().display().to_string();
+        let project = dir.path().join(".specs/project");
+        std::fs::create_dir_all(&project).unwrap();
+        assert!(handoff_file(&work).ends_with(HANDOFF_NAME));
+        std::fs::write(project.join(LEGACY_STATE_NAME), "old").unwrap();
+        assert!(handoff_file(&work).ends_with(LEGACY_STATE_NAME));
+        snapshot(&work, 1, "abc", None);
+        std::fs::remove_file(project.join(LEGACY_STATE_NAME)).unwrap();
+        std::fs::write(project.join(HANDOFF_NAME), "now").unwrap();
+        std::fs::write(project.join(DECISIONS_NAME), "why").unwrap();
+        assert!(handoff_file(&work).ends_with(HANDOFF_NAME));
+        restore(&work, 1).unwrap();
+        assert_eq!(read(&handoff_file(&work)), "old");
+        assert!(!project.join(HANDOFF_NAME).exists());
+        assert_eq!(read(&project.join(DECISIONS_NAME)), "why");
     }
 
     #[test]

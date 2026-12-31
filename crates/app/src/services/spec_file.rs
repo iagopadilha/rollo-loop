@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 //! View and edit of the `.md` files of `.specs/` (grouped tree, read with a version, write with a version conflict check).
 //!
-//! Edit rules: editable `features/**`, `codebase/**`, `project/PROJECT.md`, `FLOWS.md`, `RULES.md` and `TEST-ENVIRONMENT.md`; `ROADMAP.md` and
-//! `STATE.md` only with the loop stopped; `loop/json` and `loop/internal` never (not even read). Every path goes through the repository's safe
+//! Edit rules: editable `features/**`, `codebase/**`, `project/PROJECT.md`, `FLOWS.md`, `RULES.md` and `TEST-ENVIRONMENT.md`; `ROADMAP.md`,
+//! `HANDOFF.md` and `DECISIONS.md` (or the old `STATE.md`) only with the loop stopped; `loop/json` and `loop/internal` never (not even read). Every path goes through the repository's safe
 //! resolver (no `..`, absolute path or symbolic link).
 
 use super::App;
@@ -20,14 +20,14 @@ const LOOP_DIR_RELATIVE: &str = "project/loop";
 const TRASH_DIR_RELATIVE: &str = ".trash";
 pub const FORBIDDEN_DIRS: [&str; 3] = ["project/loop/json", "project/loop/internal", TRASH_DIR_RELATIVE];
 const EDITABLE_PROJECT_FILES: [&str; 4] = ["project/PROJECT.md", "project/FLOWS.md", "project/RULES.md", "project/TEST-ENVIRONMENT.md"];
-const EDITABLE_WITH_LOOP_STOPPED_FILES: [&str; 2] = ["project/ROADMAP.md", "project/STATE.md"];
+const EDITABLE_WITH_LOOP_STOPPED_FILES: [&str; 4] = ["project/ROADMAP.md", "project/HANDOFF.md", "project/DECISIONS.md", "project/STATE.md"];
 /// features/<slug>/<file>.md
 const FEATURE_FILE_MIN_DEPTH: usize = 3;
 /// project/loop/<file>.md
 const LOOP_ROOT_FILE_DEPTH: usize = 3;
 pub const CONTENT_CHARACTER_LIMIT: usize = 1024 * 1024;
 pub const READ_ONLY_REASON: &str = "read-only: written by the loop/orchestrator";
-pub const LOOP_RUNNING_REASON: &str = "loop running: ROADMAP.md and STATE.md can only be edited with the loop stopped";
+pub const LOOP_RUNNING_REASON: &str = "loop running: ROADMAP.md, HANDOFF.md and DECISIONS.md can only be edited with the loop stopped";
 
 /// `(editable, reason)` for a normalized path (`a/b.md`) relative to `.specs/`.
 pub fn evaluate_edit(relative: &str, loop_running: bool) -> (bool, &'static str) {

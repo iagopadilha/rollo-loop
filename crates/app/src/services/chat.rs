@@ -123,7 +123,8 @@ impl ChatService<'_> {
     pub fn build_general_context(work_dir: &str) -> String {
         let paths = [
             nt_join(&nt_join(&nt_join(work_dir, ".specs"), "project"), "ROADMAP.md"),
-            loop_state::state_file(work_dir, "STATE.md").display().to_string(),
+            loop_state::handoff_file(work_dir).display().to_string(),
+            loop_state::state_file(work_dir, loop_state::DECISIONS_NAME).display().to_string(),
             loop_state::state_file(work_dir, "VALIDATE.md").display().to_string(),
             loop_state::state_file(work_dir, "LOOP.json").display().to_string(),
         ];

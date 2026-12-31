@@ -26,7 +26,7 @@ If the prompt carries `REGRESSION: yes` (the user asked for it in the ROADMAP; i
 ## Hard rules
 
 - **What you can use:** read `.specs/project/PROJECT.md`, section "What the agents can use" (the block between `<!-- maestro:capabilities -->` markers, written by the app): the MCP servers and their read tools, credential names, test commands and each repository's role. It is the access source: assume nothing beyond it and never edit that block.
-- **Never** write or edit `.specs/project/ROADMAP.md` or `.specs/project/STATE.md`. Those files belong to the orchestrator. If something must go into them, say so in the `NOTES` field of the return.
+- **Never** write or edit `.specs/project/ROADMAP.md`, `HANDOFF.md` or `DECISIONS.md`. Those files belong to the orchestrator; read `DECISIONS.md` when it exists, so the spec does not contradict what was already decided. If something must go into them, say so in the `NOTES` field of the return.
 - **Never** read another feature's spec. One spec at a time.
 - **Never** run git commands (`add`, `commit`, `checkout`, `branch`, `stash`, `push`, `merge`).
 - **Never** edit project code. You only write documents inside `.specs/`.
@@ -82,7 +82,7 @@ With no dependency, `DEPS: none`. A forgotten dependency makes two features run 
 
 ## Reserved for the loop
 
-In the loop the orchestrator owns git (commit, push, checkout, stash, reset), `harness` (except the read-only `inventory`), the state in `.specs/project/` (ROADMAP, STATE, RULES, FLOWS, `loop/**`, `LOOP.json`), anything that leaves the machine, installs of new dependencies, files outside your scope and every repo other than the loop's worktrees. Do not attempt them: ask in your return (`NOTES`; executor `NEEDS_CONFIRM`; reviewer/verifier `BLOCKED`/`UNVERIFIED`) and finish the rest. **A guard block is final:** never retry it or try a variant (other flags, `python -c`, a subshell, a copy of the file); say what was blocked and why it was needed.
+In the loop the orchestrator owns git (commit, push, checkout, stash, reset), `harness` (except the read-only `inventory`), the state in `.specs/project/` (ROADMAP, HANDOFF, DECISIONS, RULES, FLOWS, `loop/**`, `LOOP.json`), anything that leaves the machine, installs of new dependencies, files outside your scope and every repo other than the loop's worktrees. Do not attempt them: ask in your return (`NOTES`; executor `NEEDS_CONFIRM`; reviewer/verifier `BLOCKED`/`UNVERIFIED`) and finish the rest. **A guard block is final:** never retry it or try a variant (other flags, `python -c`, a subshell, a copy of the file); say what was blocked and why it was needed.
 
 ## Decisions to report (important and critical only)
 

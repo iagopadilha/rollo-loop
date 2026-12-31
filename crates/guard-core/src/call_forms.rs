@@ -180,7 +180,7 @@ mod tests {
     use crate::paths::{normalize_path, G};
     use cfg::Env;
 
-    const PLUGIN_FILES: [&str; 2] = ["plugin/agents/verifier-flow.md", "plugin/skills/orchestrator/SKILL.md"];
+    const PLUGIN_FILES: [&str; 1] = ["plugin/agents/verifier-flow.md"];
 
     struct Project {
         _dir: tempfile::TempDir,

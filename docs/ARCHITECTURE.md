@@ -30,7 +30,7 @@ crates/
 
 ## State
 
-State lives in files, never in a database: `.specs/project/ROADMAP.md` (the typed graph), `STATE.md`, `RULES.md`, and `.specs/project/loop/{json,internal}/` for the loop (`LOOP.json`, `meta.json`, turn logs, snapshots, `guard.log`, `LOOP.lock`). The app's own data is `app.json` (pid, port, token), `projects.json` and `config.json` in the data folder.
+State lives in files, never in a database: `.specs/project/ROADMAP.md` (the typed graph), `HANDOFF.md` (where the loop is), `DECISIONS.md` (what was decided and why), `RULES.md`, and `.specs/project/loop/{json,internal}/` for the loop (`LOOP.json`, `meta.json`, turn logs, snapshots, `guard.log`, `LOOP.lock`). The app's own data is `app.json` (pid, port, token), `projects.json` and `config.json` in the data folder.
 
 ## Safety boundaries
 

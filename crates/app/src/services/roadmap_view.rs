@@ -337,10 +337,10 @@ impl RoadmapViewService<'_> {
         slug.to_string()
     }
 
-    /// Commit hash of each feature, when STATE.md names `<slug> ... commit <hash>` on the same line.
+    /// Commit hash of each feature, when the handoff names `<slug> ... commit <hash>` on the same line.
     pub fn read_commits_from_state(&self, work_dir: &str, slugs: &[String]) -> HashMap<String, String> {
         let mut found: HashMap<String, String> = HashMap::new();
-        for line in splitlines(&self.app.loop_files.read_state_file(work_dir, "STATE.md")) {
+        for line in splitlines(&self.app.loop_files.read_handoff(work_dir)) {
             if let Some(m) = COMMIT.search(line) {
                 for slug in slugs {
                     if line.contains(slug.as_str()) {

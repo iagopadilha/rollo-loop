@@ -26,7 +26,8 @@ pub const LOOP_WORKTREE_FOLDER_MARK: &str = "-worktree-loop";
 /// Same as the panel's worktree service.
 const FOLDERS_OUTSIDE_BACKUP: [&str; 4] = ["node_modules", "bin", "obj", ".git"];
 const PR_CONFIRMED: [&str; 2] = ["PR created", "PR already existed"];
-const DURABLE_PROJECT_FILES: [&str; 4] = ["project/ROADMAP.md", "project/FLOWS.md", "project/STATE.md", "project/loop/VALIDATE.md"];
+const DURABLE_PROJECT_FILES: [&str; 6] =
+    ["project/ROADMAP.md", "project/FLOWS.md", "project/HANDOFF.md", "project/DECISIONS.md", "project/STATE.md", "project/loop/VALIDATE.md"];
 const DURABLE_FEATURE_FILES: [&str; 3] = ["spec.md", "design.md", "tasks.md"];
 const RUN_TOTAL_KEYS: [&str; 3] = ["cost_usd", "max_cost_usd", "turns"];
 const DEFAULT_MAX_COST_USD: f64 = 50.0;

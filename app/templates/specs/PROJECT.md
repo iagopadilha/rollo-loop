@@ -9,7 +9,8 @@
 
 - Stack, architecture, conventions, structure, tests, integrations, concerns: `docs/codebase/` (read only the document the task needs; it is a guide, the code wins).
 - Limits and "never X": `RULES.md`.
-- Now/next, stage, open questions: `STATE.md`.
+- Now/next, stage, open questions: `HANDOFF.md`.
+- What was decided and why: `DECISIONS.md`.
 - Roadmap: `ROADMAP.md`.
 - Flows to validate: `FLOWS.md`.
 - Test credentials (names only): `TEST-ENVIRONMENT.md`.

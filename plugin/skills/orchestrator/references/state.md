@@ -8,7 +8,7 @@ The loop's state lives in `.specs/`, in the `tlc-spec-driven` format. This docum
 .specs/
   (the repo map is not here: it lives in docs/codebase/ at the project root, versioned; a project mapped before may still have .specs/codebase/, read as a fallback)
   features/<slug>/       spec.md (design.md, tasks.md) and, with regression, regression.md, regression-baseline.json, regression-new.json
-  project/               what belongs to the project and people edit: PROJECT.md ROADMAP.md FLOWS.md STATE.md RULES.md TEST-ENVIRONMENT.md REPOS.json phases/ archive/
+  project/               what belongs to the project and people edit: PROJECT.md ROADMAP.md FLOWS.md HANDOFF.md DECISIONS.md RULES.md TEST-ENVIRONMENT.md REPOS.json phases/ archive/
     loop/                everything the loop owns. At its root only what a person reads:
       ANSWERS.md  VALIDATE.md  DEPENDENCIES.md  GRAPH.md  NOTICE.txt
       json/              machine state: LOOP.json LOOP-CMD.json MONITOR.json meta.json SCOPE.json PERMISSIONS.json
@@ -25,10 +25,11 @@ A project on an old layout (the flat plugin files in `.specs/project/`, or the `
 
 | File | Writer |
 |---|---|
-| `.specs/project/PROJECT.md` | the app creates it from the template; the orchestrator fills the `**Vision:**` line (the only `FILL_IN`). Short context for subagents (~300 words): vision plus `## Where to look` pointers (`docs/codebase/`, `RULES.md`, `STATE.md`, `ROADMAP.md`, `FLOWS.md`, `TEST-ENVIRONMENT.md`). No stack, goals, scope or constraints |
+| `.specs/project/PROJECT.md` | the app creates it from the template; the orchestrator fills the `**Vision:**` line (the only `FILL_IN`). Short context for subagents (~300 words): vision plus `## Where to look` pointers (`docs/codebase/`, `RULES.md`, `HANDOFF.md`, `DECISIONS.md`, `ROADMAP.md`, `FLOWS.md`, `TEST-ENVIRONMENT.md`). No stack, goals, scope or constraints |
 | `.specs/project/ROADMAP.md` | **only** the orchestrator |
 | `.specs/project/FLOWS.md` | **only** the orchestrator (`plan` and `roadmap` modes, and whenever a feature enters or leaves the ROADMAP); the user may edit it. Read by the app (approval gate) and by `verifier-flow` |
-| `.specs/project/STATE.md` | **only** the orchestrator (only the "now", see State by phases) |
+| `.specs/project/HANDOFF.md` | **only** the orchestrator (where the loop is now, overwritten at every checkpoint; see "Handoff, decisions and history") |
+| `.specs/project/DECISIONS.md` | **only** the orchestrator (what the project decided and why; permanent) |
 | `.specs/project/phases/stage-NN.md` | **only** the orchestrator (stage closing summary) |
 | `.specs/project/archive/` | **only** the orchestrator (old state, never read on resume) |
 | `.specs/project/TEST-ENVIRONMENT.md` | the orchestrator (Phase 2b) and the user (directly or in the panel); short (4 sections: where it runs, login, sample data, never); `FILL_IN` only where the user must decide (at most 3); NAMES only (`$NAME`), values live only in the git-ignored `.specs/project/.env.test` (the single credential source; the panel imports them from the machine sources on the user's click). Read by `spec-writer` and `verifier-flow` (they run `craft testenv list` to see which names are defined, never the `.env` files); the preflight refuses it missing or with `FILL_IN` when the loop needs it |
@@ -50,7 +51,7 @@ A project on an old layout (the flat plugin files in `.specs/project/`, or the `
 | `.specs/features/<slug>/*` | the `spec-writer` of that feature |
 | project code | executors, inside the `PATHS` |
 
-A subagent that needs something in the ROADMAP or STATE asks for it through the `NOTES` field of its return. The orchestrator applies it. Without this, two parallel agents overwrite each other's progress.
+A subagent that needs something in the ROADMAP, HANDOFF or DECISIONS asks for it through the `NOTES` field of its return. The orchestrator applies it. Without this, two parallel agents overwrite each other's progress.
 
 ## Status machine
 
@@ -70,7 +71,7 @@ pending -> speccing -> specced -> approved -> building -> verified
 | `verified` | verifier gave `PASS` or `UNVERIFIED`; ready for commit |
 | `blocked` | quarantine: two failures, or dependency on a production write |
 
-`verified` through `UNVERIFIED` carries the mark `(unverified)` — in STATE and in the report. It never disappears.
+`verified` through `UNVERIFIED` carries the mark `(unverified)` — in HANDOFF and in the report. It never disappears.
 
 ## Feature line format in the ROADMAP
 
@@ -161,7 +162,7 @@ This chat may be compacted in the middle of the loop. If the state only exists i
 
 Mandatory sequence at each dispatch:
 
-1. Write the new status (`speccing` / `building`) in the ROADMAP and the matching entry in STATE.
+1. Write the new status (`speccing` / `building`) in the ROADMAP and the matching entry in HANDOFF.
 2. Only then call `Agent`.
 3. On receiving the response, write the result.
 
@@ -171,30 +172,39 @@ If the loop restarts and finds a feature in `speccing` or `building`, that dispa
 
 `.specs/project/RULES.md` holds **only the application's limiting rules** (never/always), with ID `R-xx`, reason, how to apply and origin (the user's phrase and date). Template: `${CLAUDE_PLUGIN_ROOT}/shared/templates/project-rules.md` (same model as `app/templates/PROJECT_RULES.md`; the panel's Initialize structure button creates an empty `RULES.md` and adds `@.specs/project/RULES.md` to `CLAUDE.md`). The project's `CLAUDE.md` imports it with `@.specs/project/RULES.md`, so it is loaded in **every session, after compaction and in a new conversation**. Read first in Phase 0 and by every subagent (it is in the agents' prompts). **Only the orchestrator** writes it, and only with the user's explicit phrase (in planning mode too: what the user says cannot be done becomes a row here, never a line in PROJECT.md); the guard blocks subagents. Each feature's spec lists `Applicable rules: R-xx`. A rule that can be blocked by command/path also goes into `PERMISSIONS.json` (`deny_*`), through the `orchestrator-create-block-rule` skill.
 
-## State by phases (lean STATE, history in phase files)
+## Handoff, decisions and history
 
-A single `STATE.md` grows without bound and is read in full on every resume. So the state is split:
+What the next turn needs, what the project decided and what already happened are different subjects, so each has its own file:
 
 | File | Content | Read on resume? |
 |---|---|---|
 | `ROADMAP.md` | only the status lines per feature (index) | yes |
-| `STATE.md` | only the **now**: checkpoint mode, current stage, features in flight, active quarantine, open questions, live worktrees. Goal: up to ~300 words | yes |
+| `HANDOFF.md` | where the loop is **now** and what the next turn needs to know. Overwritten at every checkpoint | yes |
+| `DECISIONS.md` | what the project **decided** and why, and lessons another feature could repeat | yes |
 | `phases/stage-NN.md` | **closing of stage NN**: what was delivered, decisions the user gave, lessons, unverified, blocks that remained, and "what the next stage needs to know" | only the one **before** the current stage |
-| `archive/` | `STATE` of old loops and phases more than 1 stage away | never, only on request |
+| `archive/` | replaced decisions, old `STATE.md` files and phases more than 1 stage away | never, only on request |
+
+**Size.** `HANDOFF.md` usually fits in ~300 words and `DECISIONS.md` in ~1,000. This is guidance, not a limit: never drop context the next turn needs, or the reason of a decision, to make the file shorter. What keeps them small is what goes in.
+
+**What goes to `DECISIONS.md`.** A decision that is hard to reverse, not obvious to who reads the code later, and that had a real alternative; or a lesson that would make another feature fail the same way. Format `## AD-001: Title (date)` with `Decision`, `Why`, `Applies to` and, when needed, `Watch out` (`L-001` for a lesson). A choice that only concerns one feature stays in its `design.md`; a "never/always" of the user goes to `RULES.md`; a small choice the user should review goes to `loop/VALIDATE.md`. A replaced decision moves to `archive/`.
+
+**Project that still has `STATE.md`** (the old single file). Read it as the handoff while `HANDOFF.md` does not exist; the engine does the same. On your first state write, split it: the "now" to `HANDOFF.md`, what passes the rule above to `DECISIONS.md`, deferred ideas to the ROADMAP prose, and move the old file to `archive/STATE-<date>.md`. Never leave `STATE.md` next to `HANDOFF.md`: only the second is read.
 
 **Phase closing (mandatory at the end of each stage, also if the loop stops midway through it):**
 1. Write `phases/stage-NN.md` with the fixed sections: `Delivered`, `User decisions`, `Lessons`, `Unverified`, `Blocked`, `For the next stage`. Short prose; slug and path instead of content.
-2. Empty from `STATE.md` everything that belongs to the closed stage; keep only what still holds (active quarantine, open question).
+2. Copy to `DECISIONS.md` what holds beyond the stage. Then rewrite `HANDOFF.md` for the next stage: remove what belongs to the closed one and keep what still holds (active quarantine, open question).
 3. Update the stage's line in `ROADMAP.md` with `closed -> phases/stage-NN.md`.
 4. Stop at the checkpoint with the stage summary (the same text as `For the next stage`).
 
-**Stop in the middle of a stage** (user interrupted, mandatory stop, context running out): write in `STATE.md` a `STOP` block with `where it stopped`, `exact next step`, `what the user decided since the last checkpoint` and `pending question`. A decision given in chat goes to the file right away, not at the end.
+**Stop in the middle of a stage** (user interrupted, mandatory stop, context running out): write in `HANDOFF.md` a `STOP` block with `where it stopped`, `exact next step`, `what the user decided since the last checkpoint` and `pending question`. A decision given in chat goes to the file right away, not at the end.
 
 **Spec slice.** When dispatching an executor, pass `SECTIONS:` with only the parts the feature uses (e.g. `design §3.6, spec REQ-12..15`) instead of the whole file. A spec or design above ~4k words: the `spec-writer` splits it into numbered sections to allow that.
 
-## What to record in STATE.md
+## What to record in HANDOFF.md
 
-Besides what tlc already asks for (decisions, blockers, lessons, todos, deferred ideas):
+This is the loop's handoff, one per project. The per-feature `HANDOFF.md` of `tlc-spec-driven` is not used inside the loop.
+
+- **What the next turn needs to know**: what now exists and how to use it, what was tried and failed, the exact next step.
 
 - **Current checkpoint mode** (`step`, `feature`, `autopilot`) and when the user changed it.
 - **Current stage** of the roadmap.
@@ -207,17 +217,17 @@ Besides what tlc already asks for (decisions, blockers, lessons, todos, deferred
 - **Adopted specs**: slug, path, and whether `scope`/`kind`/`paths` were deduced or assumed (`scope=Medium` for lack of data).
 - **Entry mode**: adopted standalone feature, or roadmap derived from ready-made material.
 
-Write in short prose. STATE is read in full at the start of every session — that is why only the now stays in it; whatever belongs to a closed stage goes to `phases/`.
+Write in short prose. It is read in full at the start of every session, so only the now stays in it.
 
 ## Resuming
 
 When invoked in a project that already has `.specs/`:
 
-1. Read `PROJECT.md`, `ROADMAP.md`, `STATE.md` and **only** the `phases/stage-NN.md` of the stage before the current one (if it exists). Do not read feature specs or older phases.
-2. Scan `.specs/features/*/` and reconcile the ready-made material with the ROADMAP (adoption table in `SKILL.md`). A folder with `spec.md` and a `pending` line becomes `specced`; a folder with `spec.md` and no line gets a new line at `specced`. Only in that case read the spec, once, to extract `scope`, `kind` and `paths`.
+1. Read `PROJECT.md`, `ROADMAP.md`, `HANDOFF.md`, `DECISIONS.md` and **only** the `phases/stage-NN.md` of the stage before the current one (if it exists). Do not read feature specs or older phases.
+2. Scan `.specs/features/*/` and reconcile the ready-made material with the ROADMAP (adoption table in `entry-adoption-standalone.md`). A folder with `spec.md` and a `pending` line becomes `specced`; a folder with `spec.md` and no line gets a new line at `specced`. Only in that case read the spec, once, to extract `scope`, `kind` and `paths`.
 3. Identify the current stage and the recorded checkpoint mode.
 4. Recover lost dispatches (features stuck in `speccing` or `building`).
-5. If there is an open question in STATE, it is the first thing that goes to the user.
-6. Present a short report of where the loop stopped (the `STOP` block of STATE, if any). In `step` and `feature`, ask whether to continue. In a recorded `autopilot`, **do not ask**: continue from where it stopped, unless there is a mandatory stop or an open question in STATE.
+5. If there is an open question in HANDOFF, it is the first thing that goes to the user.
+6. Present a short report of where the loop stopped (the `STOP` block of HANDOFF, if any). In `step` and `feature`, ask whether to continue. In a recorded `autopilot`, **do not ask**: continue from where it stopped, unless there is a mandatory stop or an open question in HANDOFF.
 
 The quality criterion of this file: someone who opened `.specs/` with no conversation context could continue the loop exactly from where it stopped.

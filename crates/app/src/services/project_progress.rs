@@ -52,7 +52,7 @@ const LOOP_STATUSES_IN_PROGRESS: [&str; 4] = [LOOP_STATUS_CONTINUE, "awaiting_us
 const CLOSED_FEATURE_STATUSES: [&str; 2] = ["verified", "blocked"];
 const MAP_JOB_TYPE: &str = "map";
 const ROADMAP_JOB_TYPE_PREFIX: &str = "roadmap";
-const MISSING_ITEMS_SHOWN: usize = 6;
+const MISSING_ITEMS_SHOWN: usize = 7;
 /// How long the last gates may answer a chat send's prerequisites refusal without a new check.
 pub const PLANNING_GATES_CACHE_SECONDS: u64 = 10;
 const NAMES_THAT_ARE_NOT_CODE: [&str; 11] =
@@ -714,7 +714,10 @@ mod tests {
         assert_eq!((progress["mode"].clone(), progress["next_action"].clone(), progress["loop_status"].clone()), (json!("new"), json!("structure"), json!("no_loop")));
         let ids: Vec<&str> = progress["steps"].as_array().unwrap().iter().map(|s| s["id"].as_str().unwrap()).collect();
         assert_eq!(ids, ["folder", "git", "structure", "conformance", "map", "roadmap", "flows", "approval", "test_environment", "loop"]);
-        assert_eq!(progress["steps"][2]["detail"], "missing: project/, features/, project/PROJECT.md, project/ROADMAP.md, project/STATE.md, project/FLOWS.md");
+        assert_eq!(
+            progress["steps"][2]["detail"],
+            "missing: project/, features/, project/PROJECT.md, project/ROADMAP.md, project/HANDOFF.md, project/DECISIONS.md, project/FLOWS.md"
+        );
         let work = ctx.work_dir();
         std::fs::write(Path::new(&work).join("main.rs"), "fn main(){}").unwrap();
         app.specs_structure().initialize_structure(&work, Some("standard"), "proj").unwrap();

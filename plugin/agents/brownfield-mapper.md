@@ -56,7 +56,7 @@ Write ONLY the root `docs/codebase/SYSTEM.md`, about 150 lines, starting with th
 
 ## Reserved for the loop
 
-In the loop the orchestrator owns git (commit, push, checkout, stash, reset), `harness` (except the read-only `inventory`), the state in `.specs/project/` (ROADMAP, STATE, RULES, FLOWS, `loop/**`, `LOOP.json`), anything that leaves the machine, installs of new dependencies, files outside your scope and every repo other than the loop's worktrees. Do not attempt them: ask in your return (`NOTES`; executor `NEEDS_CONFIRM`; reviewer/verifier `BLOCKED`/`UNVERIFIED`) and finish the rest. **A guard block is final:** never retry it or try a variant (other flags, `python -c`, a subshell, a copy of the file); say what was blocked and why it was needed.
+In the loop the orchestrator owns git (commit, push, checkout, stash, reset), `harness` (except the read-only `inventory`), the state in `.specs/project/` (ROADMAP, HANDOFF, DECISIONS, RULES, FLOWS, `loop/**`, `LOOP.json`), anything that leaves the machine, installs of new dependencies, files outside your scope and every repo other than the loop's worktrees. Do not attempt them: ask in your return (`NOTES`; executor `NEEDS_CONFIRM`; reviewer/verifier `BLOCKED`/`UNVERIFIED`) and finish the rest. **A guard block is final:** never retry it or try a variant (other flags, `python -c`, a subshell, a copy of the file); say what was blocked and why it was needed.
 
 ## Return format (mandatory)
 

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 //! Applies the demo story one step at a time to the files the panel reads, the way the loop and a real turn would: ROADMAP.md statuses, live agent
-//! events (`turns/NNN.events.jsonl`), `guard.log`, then per finished turn `turns/NNN.json`, `meta.json`, `LOOP.json`, a snapshot, `STATE.md` and the
+//! events (`turns/NNN.events.jsonl`), `guard.log`, then per finished turn `turns/NNN.json`, `meta.json`, `LOOP.json`, a snapshot, `HANDOFF.md` and the
 //! Claude Code transcripts.
 //!
 //! Time is virtual: each action moves a story clock forward so turn durations and transcript timestamps look like a real loop (minutes per turn)
 //! while the animator plays a whole turn in a few seconds. Nothing here calls `claude`.
 
 use super::catalog::{
-    feature, spec_file_path, Action, TurnPlan, FEATURES, GOAL, INTEGRATION_BRANCH, LOOP_BRANCH, PROJECT_NAME, STAGES, STATE_HEADER, TURN_COSTS_USD, WAVE,
+    feature, spec_file_path, Action, TurnPlan, FEATURES, GOAL, HANDOFF_HEADER, INTEGRATION_BRANCH, LOOP_BRANCH, PROJECT_NAME, STAGES, TURN_COSTS_USD, WAVE,
 };
 use super::transcripts::{AgentRecord, DemoTranscriptWriter, Moment, OrchestratorRecord, Recorded, RecordedAction};
 use super::workspace::{append_json_line, remove_file, write_json_atomically, write_text_atomically, DemoGitRepository, DemoWorkspace};
@@ -486,9 +486,9 @@ impl DemoStoryPlayer {
             meta.insert("finished_at".into(), json!(to_local_iso(finished_at)));
         }
         let _ = write_json_atomically(&self.loop_file("meta.json"), &Value::Object(meta));
-        let state_path = self.project_file("STATE.md");
-        let existing = loop_state::read(&state_path);
-        let _ = write_text_atomically(&state_path, &format!("{}- turn {number}: {result}\n", if existing.is_empty() { STATE_HEADER.to_string() } else { existing }));
+        let handoff_path = self.project_file("HANDOFF.md");
+        let existing = loop_state::read(&handoff_path);
+        let _ = write_text_atomically(&handoff_path, &format!("{}- turn {number}: {result}\n", if existing.is_empty() { HANDOFF_HEADER.to_string() } else { existing }));
         loop_state::snapshot(&self.work_dir, number as u64, &self.git.get_head(false).unwrap_or_default(), None);
         graph_view::write(&self.work_dir);
         self.write_turn_transcripts(result, finished_at);

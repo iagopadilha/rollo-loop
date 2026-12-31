@@ -197,7 +197,12 @@ impl LoopFileRepository {
         loop_state::read(&Path::new(work_dir).join(".specs").join("project").join("ROADMAP.md"))
     }
 
-    /// STATE.md, VALIDATE.md, ANSWERS.md... at the place the engine uses.
+    /// HANDOFF.md (or the old STATE.md) of the project.
+    pub fn read_handoff(&self, work_dir: &str) -> String {
+        loop_state::read(&loop_state::handoff_file(work_dir))
+    }
+
+    /// VALIDATE.md, ANSWERS.md... at the place the engine uses.
     pub fn read_state_file(&self, work_dir: &str, name: &str) -> String {
         loop_state::read(&loop_state::state_file(work_dir, name))
     }

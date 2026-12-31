@@ -92,7 +92,7 @@ pub fn fingerprint(work: &str, meta: &Value) -> String {
         heads.sort();
         head.push_str(&heads.into_iter().map(|(_, v)| v).collect::<String>()); // a commit in any worktree is a change
     }
-    let text = format!("{}{}{}", read(&roadmap_path(work)), read(&Path::new(work).join(".specs").join("project").join("STATE.md")), head);
+    let text = format!("{}{}{}", read(&roadmap_path(work)), read(&loop_state::handoff_file(work)), head);
     Sha256::digest(text.as_bytes()).iter().map(|b| format!("{b:02x}")).collect()
 }
 
@@ -440,7 +440,7 @@ pub fn dirty_stop_message(where_: &str, turn: i64, rows: &[StatusRow]) -> String
     )
 }
 
-/// Time travel: restores the state (ROADMAP/STATE/LOOP/ANSWERS/RULES) and the loop branch HEAD to right after turn N.
+/// Time travel: restores the state (ROADMAP/HANDOFF/LOOP/ANSWERS/RULES) and the loop branch HEAD to right after turn N.
 /// `Err(message)` is what the script prints before exiting with 1.
 pub fn rewind(repo: &str, turn: u64, yes: bool) -> Result<i32, String> {
     let work = worktree_of(repo);

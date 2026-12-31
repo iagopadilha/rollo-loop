@@ -7,7 +7,7 @@ Reads (everything optional, whatever is missing becomes "not reported"):
   .specs/project/ROADMAP.md           lines "- [slug] status=... scope=... kind=... paths=..."
   .specs/project/phases/stage-NN.md   fixed sections: Delivered, User decisions, Lessons, Unverified,
                                       Blocked, For the next stage
-  .specs/project/STATE.md             STOP block and open questions
+  .specs/project/HANDOFF.md           STOP block and open questions (or the old STATE.md)
   .specs/project/loop/json/LOOP.json  last orchestrator status
   .specs/project/loop/json/meta.json  written by run_loop.py (branch, base, turns, stop reason)
   .specs/project/loop/internal/turns/NNN.json  output of each `claude -p` turn (cost, duration)

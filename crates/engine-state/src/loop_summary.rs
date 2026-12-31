@@ -355,12 +355,13 @@ pub fn run_cli(args: &[String], env: &Env) -> (i32, String) {
         out.push(String::new());
         out.push("No `phases/stage-NN.md` found (the loop stopped before closing a stage).".into());
     }
-    let state_text = read(&specs.join("project/STATE.md"));
+    let handoff_path = loop_state::handoff_in(&specs.join("project"));
+    let state_text = read(&handoff_path);
     let block_re = Re::ci(r"^#+\s*(STOP|Questions|Quarantine)");
     let pending: Vec<String> = Re::new(r"\n(?=#+ )").split(&state_text).into_iter().filter(|b| block_re.match_start(b).is_some()).collect();
     if !pending.is_empty() {
         out.push(String::new());
-        out.push("## For you to decide (from STATE.md)".into());
+        out.push(format!("## For you to decide (from {})", handoff_path.file_name().unwrap_or_default().to_string_lossy()));
         for block in pending {
             out.push(String::new());
             out.push(block.trim().to_string());

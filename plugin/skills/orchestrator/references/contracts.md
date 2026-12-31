@@ -13,7 +13,7 @@ SUMMARY: up to 3 lines
 GAPS: what could not be determined, or "-"
 ```
 
-A filled `GAPS` blocks nothing. Note it in `STATE.md` as a known mapping gap.
+A filled `GAPS` blocks nothing. Note it in `HANDOFF.md` as a known mapping gap.
 
 ## `spec-writer`
 
@@ -32,12 +32,12 @@ NOTES: up to 3 lines, or "-"
 
 What the orchestrator does with each field:
 
-- `DEPS` goes to `deps=` in the ROADMAP (`none` = omit the field). `slug` = a feature that must be `verified` before this one runs; `dir:<folder>` = a shared folder that is only imported. Check with `harness state validate <root>` (slug exists, no cycle). A missing `DEPS` in the return is not an error for an adopted spec: treat it as `none` and note it in STATE.
+- `DEPS` goes to `deps=` in the ROADMAP (`none` = omit the field). `slug` = a feature that must be `verified` before this one runs; `dir:<folder>` = a shared folder that is only imported. Check with `harness state validate <root>` (slug exists, no cycle). A missing `DEPS` in the return is not an error for an adopted spec: treat it as `none` and note it in HANDOFF.
 - `SCOPE` decides whether the feature goes through the gate. `Small` skips; `Medium` and above go through.
 - `PATHS` feeds two decisions: executor routing and collision detection between parallel features. Without plausible `PATHS`, return the spec to the writer.
 - `KIND` is the first routing key; `PATHS` breaks ties (see `dispatch.md`).
 - `OPEN_QUESTIONS` **are not answered immediately**. A question about a host the feature needs and the network list lacks (host, path prefix, methods, `cred`?) goes to the user the same way: they add it in the Network section before the approval. Accumulate them and take them in batch to the checkpoint. While there is an open question, the feature does not advance to the gate.
-- `NOTES` may contain a request to change the ROADMAP or STATE. The orchestrator applies it.
+- `NOTES` may contain a request to change the ROADMAP, HANDOFF or DECISIONS. The orchestrator applies it.
 
 **Completion mode.** When the spec was adopted from disk (`origin=adopted`) and the gate returned `BLOCKED`, the dispatch to the `spec-writer` carries the instruction to **complete and fix the existing file**, preserving requirements and IDs already written. The return uses the same contract above. An adopted spec is never rewritten from scratch.
 
@@ -93,7 +93,7 @@ NOTES: up to 2 lines, or "-"
 ```
 
 - `PASS` → `verified`, go to commit.
-- `UNVERIFIED` → the repo has no test, build, typecheck or lint. The feature advances, but is marked unverified in `STATE.md` and shown that way in the report. Never present `UNVERIFIED` as approved.
+- `UNVERIFIED` → the repo has no test, build, typecheck or lint. The feature advances, but is marked unverified in `HANDOFF.md` and shown that way in the report. Never present `UNVERIFIED` as approved.
 - `FAIL` → goes back to the same executor with the `FAIL` block in the prompt. Second failure → quarantine.
 
 ## `quality-gate`

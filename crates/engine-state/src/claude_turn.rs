@@ -138,7 +138,7 @@ pub fn py_float(value: f64) -> String {
 /// Prompt of the single correction turn (same session, --resume): only write LOOP.json, never redo or start work.
 pub fn loop_json_correction_prompt(turn: i64, branch: &str) -> String {
     format!(
-        "/orchestrator continue --headless --turn {turn} --branch {branch} --finish-only. Your previous reply ended turn {turn} WITHOUT writing LOOP.json (e.g. you stopped to wait for background subagents). Do not start new work and do not wait for background tasks: if a subagent is still unfinished, record that in the reason and use status continue. Write STATE.md if needed and, as the last action, run: harness state loop <root> --status <continue|awaiting_user|done|error> --turn {turn} --reason \"...\" --next \"...\"."
+        "/orchestrator continue --headless --turn {turn} --branch {branch} --finish-only. Your previous reply ended turn {turn} WITHOUT writing LOOP.json (e.g. you stopped to wait for background subagents). Do not start new work and do not wait for background tasks: if a subagent is still unfinished, record that in the reason and use status continue. Write HANDOFF.md if needed and, as the last action, run: harness state loop <root> --status <continue|awaiting_user|done|error> --turn {turn} --reason \"...\" --next \"...\"."
     )
 }
 
