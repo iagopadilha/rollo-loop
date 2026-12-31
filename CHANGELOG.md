@@ -4,6 +4,8 @@ All notable changes are listed here, newest first. The format follows Keep a Cha
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-30
+
 ### Security
 - Updated `serde_json`, `lettre`, `url` and `cookie` to versions without the published RustSec advisories.
 

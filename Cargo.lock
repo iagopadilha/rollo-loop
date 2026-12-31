@@ -99,7 +99,7 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
 name = "app"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "cfg",
  "egress-policy",
@@ -566,7 +566,7 @@ dependencies = [
 
 [[package]]
 name = "cfg"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "proptest",
  "regex",
@@ -662,7 +662,7 @@ checksum = "1c133bc6a41be0d194c306b5506d15e6feeea7b1d6604bd3f8310dfb2ca96486"
 
 [[package]]
 name = "cli"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "app",
  "cfg",
@@ -965,7 +965,7 @@ dependencies = [
 
 [[package]]
 name = "desktop"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "app",
  "cfg",
@@ -1137,7 +1137,7 @@ checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
 
 [[package]]
 name = "egress-policy"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "regex",
  "serde_json",
@@ -1188,7 +1188,7 @@ checksum = "66b7e2430c6dff6a955451e2cfc438f09cea1965a9d6f87f7e3b90decc014099"
 
 [[package]]
 name = "engine-state"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "cfg",
  "egress-policy",
@@ -1764,7 +1764,7 @@ dependencies = [
 
 [[package]]
 name = "guard"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "cfg",
  "guard-core",
@@ -1772,7 +1772,7 @@ dependencies = [
 
 [[package]]
 name = "guard-core"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "base64 0.23.1",
  "cfg",
@@ -2547,7 +2547,7 @@ dependencies = [
 
 [[package]]
 name = "mcp-policy"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "cfg",
  "regex",
@@ -3343,7 +3343,7 @@ dependencies = [
 
 [[package]]
 name = "pycompat"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "fancy-regex",
  "proptest",
@@ -5829,7 +5829,7 @@ dependencies = [
 
 [[package]]
 name = "winproc"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "windows-sys 0.61.2",
 ]

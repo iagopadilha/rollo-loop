@@ -211,7 +211,7 @@ This is the loop's handoff, one per project. The per-feature `HANDOFF.md` of `tl
 - **Quarantine**: one block per `blocked` feature, with slug, phase in which it failed, reason in one line and the two attempts.
 - **Open questions not yet taken to the user**, and the already answered ones with the user's answer.
 - **Unverified features** and why (`UNVERIFIED`).
-- **Repositories**: one line per repository the loop changes (name, branch, last commit, worktree folder), the primary first, so the next session knows where to work and no worktree is left behind.
+- **Repositories**: one line per repository the loop changes (name, branch, last commit, full path of the folder or worktree), the primary first, so the next session knows where to work and no worktree is left behind.
 - **Codebase map**: a short `## Codebase map` pointer to `docs/codebase/` (legacy `.specs/codebase/`) naming the documents, so agents load only the one the task needs, never all of them.
 - **Brownfield gaps** (`GAPS` from the mappers).
 - **Adopted specs**: slug, path, and whether `scope`/`kind`/`paths` were deduced or assumed (`scope=Medium` for lack of data).
